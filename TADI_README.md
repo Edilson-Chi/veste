@@ -59,11 +59,13 @@ Git author is shown as recorded in the repository.
 |---|---|---|---|---|
 | 2026-10-03 | `46233ba` "Fist commint, database connected" | BiggBoss | Imported the starter kit as the project base and connected a database (the connection settings themselves are not in the repo; `.env` is git-ignored). | Starter kit + Tadi |
 | 2026-10-03 | `3c431fa` "First welcome" | BiggBoss | Replaced the default landing page with a minimal "Hello World" page and kept the original as `resources/js/pages/laravel_default.tsx` for reference. | Tadi |
-| 2026-10-13 | not yet committed | n/a | Schema redesign for Sprint 1 (see 2.3). | Tadi, AI-assisted (Claude) |
+| 2026-10-13 | `5ab31fe` "Add TADI_README technical doc and shared Claude context" | Tadiwanashe Munyanyi | First draft of this document (since replaced by this version, still in history) and `.claude/CLAUDE.md` shared project context. | Tadi, AI-assisted (Claude) |
+| 2026-10-13 | `7cba9bc` "Add Veste schema, models, factories; use Postgres in env and CI; add TADI_README" | Tadiwanashe Munyanyi | Sprint 1 schema redesign (see 2.3). | Tadi, AI-assisted (Claude) |
+| 2026-10-13 | `a1fa14e` "Merge origin/tadi" | Tadiwanashe Munyanyi | Merged the earlier `tadi` branch; kept this README, added `.claude/CLAUDE.md`. | Tadi |
 
-> Identity note: the commits above are authored as "BiggBoss", while the local git user is `tadimax`. If the course grades by commit author, set one consistent `user.name` and `user.email` in git config before the next commit.
+> Identity note: the two October 3 commits are authored as "BiggBoss"; later commits use "Tadiwanashe Munyanyi". Repository owner is Edilson Chi (`Edilson-Chi/veste`); work goes on feature branches and reaches `main` by pull request, never by direct commit.
 
-### 2.3 Pending changes (written 2026-10-13 with Claude, not yet committed)
+### 2.3 What commit `7cba9bc` contains (written 2026-10-13 with Claude)
 
 Written with AI assistance and reviewed by Tadi:
 
