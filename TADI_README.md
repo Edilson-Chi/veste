@@ -87,7 +87,7 @@ Written with AI assistance and reviewed by Tadi:
 
 Written with AI assistance, planned and approved by Tadi before building:
 
-- Backend: `app/Auth/VesteLoginRateLimiter.php`, `app/Http/Controllers/Auth/AuthPageController.php`, `app/Http/Responses/{LoginResponse,RegisterResponse}.php`, `app/Http/Middleware/{NormalizeIdentityInput,EnsureEmailIsVerifiedWhenRequired}.php`, `config/veste.php`, `lang/en/{auth,validation}.php`, and changes to `CreateNewUser`, `FortifyServiceProvider`, `AppServiceProvider`, `PasswordValidationRules`, `ProfileValidationRules`, `bootstrap/app.php`, `routes/web.php`, `config/fortify.php`, `config/session.php`.
+- Backend: `app/Auth/VesteLoginRateLimiter.php`, `app/Http/Responses/{LoginResponse,RegisterResponse}.php`, `app/Http/Middleware/{NormalizeIdentityInput,EnsureEmailIsVerifiedWhenRequired}.php`, `config/veste.php`, `lang/en/{auth,validation}.php`, and changes to `CreateNewUser`, `FortifyServiceProvider`, `AppServiceProvider`, `PasswordValidationRules`, `ProfileValidationRules`, `bootstrap/app.php`, `routes/web.php`, `config/fortify.php`, `config/session.php`.
 - Migration `2026_10_14_000001`: case-insensitive unique indexes on `users.email` and `users.username`.
 - Front end (first built in React, then ported to Blade, see 2.5): `views/auth/{login,signup}.blade.php` (the login page started life as the starter's `welcome.tsx`), `views/closet.blade.php`, `views/legal/*`, layouts and components under `views/components`, `resources/js/{app,password-rules}.js`, Veste fonts in `vite.config.js` and `app.css`. Removed the starter's `auth/register`, `auth/login`, `dashboard` and `DashboardTest`.
 - Tests: `LandingPageTest`, `RegistrationTest`, `AuthenticationTest`, `LoginLockoutTest`, `ClosetTest`, and updated `EmailVerificationTest`, `VerificationNotificationTest`, `PasswordResetTest`, `SecurityTest`. Suite: 96 tests (92 pass, 4 skipped two-factor tests), on SQLite and Postgres.
@@ -356,8 +356,8 @@ Routes:
 
 | URL                  | Method | Handled by                                        | Notes                                                                         |
 | -------------------- | ------ | ------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `/`, `/login`        | GET    | `AuthPageController::login` (view `auth.login`)   | `guest` middleware: signed-in users are redirected to `/closet`.              |
-| `/signup`            | GET    | `AuthPageController::signup` (view `auth.signup`) | Same guest rule.                                                              |
+| `/`, `/login`        | GET    | Fortify `AuthenticatedSessionController::create` (view `auth.login`)   | `guest` middleware: signed-in users are redirected to `/closet`.              |
+| `/signup`            | GET    | `Route::view` (`auth.signup`) | Same guest rule.                                                              |
 | `/register`          | GET    | Fortify, redirects to `/signup`                   | Keeps old links working.                                                      |
 | `/login`             | POST   | Fortify                                           | Failure-only lockout (below).                                                 |
 | `/register`          | POST   | Fortify, `CreateNewUser`                          | `throttle:register`: 10 attempts per minute per IP.                           |

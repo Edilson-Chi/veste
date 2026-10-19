@@ -2,23 +2,22 @@
 
 namespace App\Http\Responses;
 
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use Laravel\Fortify\Http\Responses\LoginResponse as FortifyLoginResponse;
 
-class LoginResponse implements LoginResponseContract
+class LoginResponse extends FortifyLoginResponse
 {
     /**
+     * Add the Blade welcome message; Fortify handles redirects and JSON.
+     *
      * @param  Request  $request
      */
     public function toResponse($request)
     {
-        if ($request->wantsJson()) {
-            return new JsonResponse('', 204);
+        if (! $request->wantsJson()) {
+            $request->session()->flash('toast', ['type' => 'success', 'message' => __('Welcome back')]);
         }
 
-        return redirect()
-            ->intended(config('fortify.home'))
-            ->with('toast', ['type' => 'success', 'message' => __('Welcome back')]);
+        return parent::toResponse($request);
     }
 }

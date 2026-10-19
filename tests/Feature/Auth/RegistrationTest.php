@@ -138,3 +138,11 @@ test('sign up is rate limited per visitor', function () {
 
     $this->post(route('register.store'), validSignup())->assertTooManyRequests();
 });
+
+test('registration uses Fortify JSON responses without flashing a Blade welcome message', function () {
+    $this->postJson(route('register.store'), validSignup())
+        ->assertCreated()
+        ->assertSessionMissing('toast');
+
+    $this->assertAuthenticated();
+});

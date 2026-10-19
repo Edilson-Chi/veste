@@ -60,9 +60,7 @@ trait ProfileValidationRules
             'max:30',
             'regex:/^(?!.*[._]{2})[a-z0-9](?:[a-z0-9._]*[a-z0-9])?$/',
             Rule::notIn(config('veste.reserved_usernames')),
-            $userId === null
-                ? Rule::unique(User::class)
-                : Rule::unique(User::class)->ignore($userId),
+            Rule::unique(User::class)->ignore($userId),
         ];
     }
 
@@ -78,9 +76,7 @@ trait ProfileValidationRules
             'string',
             'email',
             'max:255',
-            $userId === null
-                ? Rule::unique(User::class)
-                : Rule::unique(User::class)->ignore($userId),
+            Rule::unique(User::class)->ignore($userId),
         ];
     }
 }

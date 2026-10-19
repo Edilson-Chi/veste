@@ -117,3 +117,27 @@ test('users can logout and return to the login page', function () {
 
     $this->assertGuest();
 });
+
+test('login uses Fortify JSON responses without flashing a Blade welcome message', function () {
+    $user = User::factory()->create();
+
+    $this->postJson(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertOk()
+        ->assertExactJson(['two_factor' => false])
+        ->assertSessionMissing('toast');
+
+    $this->assertAuthenticatedAs($user);
+});
+
+test('login honors the Fortify redirect configuration', function () {
+    config(['fortify.redirects.login' => '/settings/profile']);
+    $user = User::factory()->create();
+
+    $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertRedirect('/settings/profile')
+        ->assertSessionHas('toast.message', 'Welcome back');
+});

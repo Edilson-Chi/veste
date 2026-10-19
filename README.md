@@ -6,6 +6,18 @@ continue to `/closet`.
 Pages and shared components live in `resources/views`; browser interactions live
 in `resources/js/app.js`.
 
+## Authentication
+
+Fortify provides login, registration, logout, password reset, and verification
+routes and controllers. `FortifyServiceProvider` connects those endpoints to
+the Blade views and registration/reset actions. The home route uses Fortify's
+login controller; `/signup` is a Blade view, and `/register` redirects there.
+Settings routes use Laravel middleware and form requests.
+
+The app extends Fortify responses only to add welcome toasts. Custom rules
+remain for usernames, accepted terms, password strength, the 15-minute login
+lockout, remember-cookie duration, and optional email verification.
+
 ## Frontend tooling
 
 Pages render on the server with Blade. Alpine.js handles form interactions;

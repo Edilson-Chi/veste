@@ -59,7 +59,7 @@ class AppServiceProvider extends ServiceProvider
 
         // One password policy in every environment, matching FR004-LS004:
         // 8+ characters, upper and lower case, a number and a symbol.
-        // resources/js/lib/password-rules.ts mirrors these checks for the
+        // resources/js/password-rules.js mirrors these checks for the
         // live checklist; keep the two in step.
         Password::defaults(fn (): Password => Password::min(8)
             ->mixedCase()

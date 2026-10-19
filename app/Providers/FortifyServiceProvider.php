@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
-use App\Http\Controllers\Auth\AuthPageController;
 use App\Http\Responses\LoginResponse;
 use App\Http\Responses\RegisterResponse;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -14,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
+use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -51,7 +51,9 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn () => app(AuthPageController::class)->login());
+        Fortify::loginView(fn () => view('auth.login', [
+            'canResetPassword' => Features::enabled(Features::resetPasswords()),
+        ]));
 
         // Sign up lives at /signup. Keep Fortify's own GET /register working
         // for old links by sending it there.
@@ -62,11 +64,11 @@ class FortifyServiceProvider extends ServiceProvider
             'token' => $request->route('token'),
         ]));
 
-        Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
+        Fortify::requestPasswordResetLinkView('auth.forgot-password');
 
-        Fortify::verifyEmailView(fn () => view('auth.verify-email'));
+        Fortify::verifyEmailView('auth.verify-email');
 
-        Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));
+        Fortify::confirmPasswordView('auth.confirm-password');
     }
 
     /**
