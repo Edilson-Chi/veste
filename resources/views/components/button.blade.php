@@ -1,0 +1,2 @@
+@props(['variant' => 'primary'])
+<button {{ $attributes->merge(['type' => 'submit'])->class(['inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium shadow-xs transition-colors focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50', 'bg-primary text-primary-foreground hover:bg-primary/90' => $variant === 'primary', 'bg-destructive text-white hover:bg-destructive/90' => $variant === 'destructive', 'border bg-background hover:bg-accent' => $variant === 'secondary']) }}>{{ $slot }}</button>
