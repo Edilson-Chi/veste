@@ -6,6 +6,15 @@ continue to `/closet`.
 Pages and shared components live in `resources/views`; browser interactions live
 in `resources/js/app.js`.
 
+## Frontend tooling
+
+Pages render on the server with Blade. Alpine.js handles form interactions;
+there is no React, Inertia, or TypeScript frontend. Vite builds Tailwind CSS
+and JavaScript using `package.json` and `package-lock.json`. The ignored
+`node_modules` directory contains those build dependencies, just as `vendor`
+contains Composer dependencies. Node is used for asset builds and the local
+Vite server; Laravel serves the application through PHP.
+
 ## Local setup
 
 Use the PHP and Node versions supported by `composer.json` and `package.json`.

@@ -48,7 +48,7 @@ Everything in the first commit apart from the items below. Provided by the start
 - Laravel 13 app skeleton, Fortify authentication (register, login, logout, forgot and reset password, email verification, password confirmation).
 - Settings area: profile update, delete account, password change, appearance (light/dark).
 - Inertia 3 + React 19 + TypeScript front end, shadcn-style UI components and app shell. All of this was replaced by Blade, Tailwind and Alpine.js on 2026-10-16 (section 2.5, decision D1).
-- Tooling: Pest, Pint, Larastan/PHPStan, Vite (`vite-plus`), GitHub Actions workflow, Dependabot. (Wayfinder came with the starter and was removed with React.)
+- Tooling: Pest, Pint, Larastan/PHPStan, Vite, GitHub Actions workflow, Dependabot. (Wayfinder came with the starter and was removed with React.)
 - Placeholder dashboard (grey boxes).
 
 ### 2.2 Commit log
@@ -89,7 +89,7 @@ Written with AI assistance, planned and approved by Tadi before building:
 
 - Backend: `app/Auth/VesteLoginRateLimiter.php`, `app/Http/Controllers/Auth/AuthPageController.php`, `app/Http/Responses/{LoginResponse,RegisterResponse}.php`, `app/Http/Middleware/{NormalizeIdentityInput,EnsureEmailIsVerifiedWhenRequired}.php`, `config/veste.php`, `lang/en/{auth,validation}.php`, and changes to `CreateNewUser`, `FortifyServiceProvider`, `AppServiceProvider`, `PasswordValidationRules`, `ProfileValidationRules`, `bootstrap/app.php`, `routes/web.php`, `config/fortify.php`, `config/session.php`.
 - Migration `2026_10_14_000001`: case-insensitive unique indexes on `users.email` and `users.username`.
-- Front end (first built in React, then ported to Blade, see 2.5): `views/auth/{login,signup}.blade.php` (the login page started life as the starter's `welcome.tsx`), `views/closet.blade.php`, `views/legal/*`, layouts and components under `views/components`, `resources/js/{app,password-rules}.js`, Veste fonts in `vite.config.ts` and `app.css`. Removed the starter's `auth/register`, `auth/login`, `dashboard` and `DashboardTest`.
+- Front end (first built in React, then ported to Blade, see 2.5): `views/auth/{login,signup}.blade.php` (the login page started life as the starter's `welcome.tsx`), `views/closet.blade.php`, `views/legal/*`, layouts and components under `views/components`, `resources/js/{app,password-rules}.js`, Veste fonts in `vite.config.js` and `app.css`. Removed the starter's `auth/register`, `auth/login`, `dashboard` and `DashboardTest`.
 - Tests: `LandingPageTest`, `RegistrationTest`, `AuthenticationTest`, `LoginLockoutTest`, `ClosetTest`, and updated `EmailVerificationTest`, `VerificationNotificationTest`, `PasswordResetTest`, `SecurityTest`. Suite: 96 tests (92 pass, 4 skipped two-factor tests), on SQLite and Postgres.
 
 ### 2.5 Port from React and Inertia to Blade and Alpine.js (2026-10-16, with Claude, not yet committed)
@@ -587,7 +587,7 @@ npm (front end):
 
 | Package           | When                 | Why                                                                                                               |
 | ----------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `vite-plugin-pwa` | Sprint 2             | Web manifest and service worker so Veste is installable. Confirm compatibility with Vite 8 and `vite-plus` first. |
+| `vite-plugin-pwa` | Sprint 2             | Web manifest and service worker so Veste is installable. Confirm compatibility with Vite 8 first. |
 | `alpinejs`        | Installed 2026-10-16 | Small interactions in Blade pages (password toggle, live checklist, dialogs) and the Mirror component.            |
 | `colord`          | Sprint 2             | Colour maths (hex to HSL) for Style Me colour matching. Small and has no dependencies.                            |
 | `date-fns`        | Sprint 3             | Calendar grid and date handling.                                                                                  |
@@ -608,7 +608,7 @@ Installed on 2026-10-13 (Windows):
 - Composer 2.10.3 as `%USERPROFILE%\composer-bin\composer.phar` plus a `composer.bat` wrapper, on the user PATH. Open a new terminal for PATH changes to apply.
 - `composer install`, `npm install`, `.env` created from `.env.example`, app key generated.
 
-Verified without a database: `pint --test` passes, PHPStan passes (run with `--memory-limit=768M`, the 128M default crashes). After the Blade port there is no TypeScript, so `tsc` is gone; `npm run check` lints and formats the JavaScript.
+Verified without a database: `pint --test` passes, PHPStan passes (run with `--memory-limit=768M`, the 128M default crashes). After the Blade port there is no TypeScript, so `tsc` is gone; `npm run check` checks JavaScript syntax.
 
 Database steps (done 2026-10-13):
 
