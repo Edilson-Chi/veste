@@ -18,7 +18,9 @@ test('email verification screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('unverified users are redirected to the email verification prompt', function () {
+test('unverified users are redirected to the email verification prompt when verification is required', function () {
+    config(['veste.require_email_verification' => true]);
+
     $user = User::factory()->unverified()->create();
 
     $response = $this->actingAs($user)->get(route('appearance.edit'));
@@ -42,7 +44,7 @@ test('email can be verified', function () {
     Event::assertDispatched(Verified::class);
 
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
-    $response->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+    $response->assertRedirect(route('closet', absolute: false).'?verified=1');
 });
 
 test('email is not verified with invalid hash', function () {
@@ -79,7 +81,7 @@ test('email is not verified with invalid user id', function () {
     expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
 });
 
-test('verified user is redirected to dashboard from verification prompt', function () {
+test('verified user is redirected to the closet from verification prompt', function () {
     $user = User::factory()->create();
 
     Event::fake();
@@ -87,7 +89,7 @@ test('verified user is redirected to dashboard from verification prompt', functi
     $response = $this->actingAs($user)->get(route('verification.notice'));
 
     Event::assertNotDispatched(Verified::class);
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('closet', absolute: false));
 });
 
 test('already verified user visiting verification link is redirected without firing event again', function () {
@@ -102,7 +104,7 @@ test('already verified user visiting verification link is redirected without fir
     );
 
     $this->actingAs($user)->get($verificationUrl)
-        ->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+        ->assertRedirect(route('closet', absolute: false).'?verified=1');
 
     Event::assertNotDispatched(Verified::class);
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
