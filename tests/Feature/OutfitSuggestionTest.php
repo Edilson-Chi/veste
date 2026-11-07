@@ -5,6 +5,7 @@ use App\Models\ClothingItem;
 use App\Models\User;
 use App\Services\OutfitSuggestionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -91,4 +92,50 @@ test('does not generate duplicate combinations', function () {
     }, $suggestions);
 
     expect(count($keys))->toBe(count(array_unique($keys)));
+});
+
+test('returns clothing image URLs and handles missing images', function () {
+    $user = User::factory()->create();
+
+    $shirt = createSuggestionItem(
+        $user,
+        'White Shirt',
+        'tops',
+        'white'
+    );
+
+    $shirt->update([
+        'image_path' => 'clothing/white-tshirt.png',
+    ]);
+
+    $jeans = createSuggestionItem(
+        $user,
+        'Black Jeans',
+        'bottoms',
+        'black'
+    );
+
+    $jeans->update([
+        'image_path' => null,
+    ]);
+
+    $suggestions = app(OutfitSuggestionService::class)
+        ->suggest($user->id);
+
+    expect($suggestions)->not->toBeEmpty();
+
+    $items = collect($suggestions)
+        ->flatMap(fn ($suggestion) => $suggestion['items']);
+
+    $shirtItem = $items->firstWhere('id', $shirt->id);
+    $jeansItem = $items->firstWhere('id', $jeans->id);
+
+    expect($shirtItem)->not->toBeNull()
+        ->and($shirtItem['image_url'])
+        ->toBe(
+            Storage::disk('public')
+                ->url('clothing/white-tshirt.png')
+        )
+        ->and($jeansItem)->not->toBeNull()
+        ->and($jeansItem['image_url'])->toBeNull();
 });

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ClothingCategory;
 use App\Models\ClothingItem;
+use Illuminate\Support\Facades\Storage;
 
 class OutfitSuggestionService
 {
@@ -113,12 +114,17 @@ class OutfitSuggestionService
         $suggestions[] = [
             'key' => implode('-', $ids),
             'score' => $score,
+
             'items' => array_map(fn ($item) => [
                 'id' => $item->id,
                 'name' => $item->name,
                 'category' => $item->category->value,
                 'colour' => $item->colour,
+                'image_url' => $item->image_path
+                    ? Storage::disk('public')->url($item->image_path)
+                    : null,
             ], $items),
+
         ];
     }
 
