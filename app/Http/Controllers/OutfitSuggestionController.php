@@ -16,7 +16,13 @@ class OutfitSuggestionController extends Controller
     public function generate(
         OutfitSuggestionService $service
     ): JsonResponse {
-        $suggestions = $service->suggest(auth()->id());
+        $user = auth()->user();
+
+        if ($user === null) {
+            abort(401);
+        }
+
+        $suggestions = $service->suggest((int) $user->getAuthIdentifier());
 
         return response()->json([
             'suggestions' => $suggestions,

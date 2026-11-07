@@ -20,6 +20,17 @@ class OutfitSuggestionService
         'yellow' => ['black', 'white', 'navy'],
     ];
 
+    /**
+     * @return list<array{
+     *     score: int,
+     *     items: list<array{
+     *     id: int,
+     *     name: string,
+     *         category: string,
+     *         colour: string
+     *     }>
+     * }>
+     */
     public function suggest(int $userId, int $limit = 5): array
     {
         $items = ClothingItem::query()
@@ -70,6 +81,19 @@ class OutfitSuggestionService
         );
     }
 
+    /**
+     * @param array<int, array{
+     *     key: string,
+     *     score: int,
+     *     items: list<array{
+     *         id: int,
+     *         name: string,
+     *         category: string,
+     *         colour: string
+     *     }>
+     * }> $suggestions
+     * @param  list<ClothingItem>  $items
+     */
     private function addSuggestion(array &$suggestions, array $items): void
     {
         $score = 0;
