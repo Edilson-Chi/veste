@@ -1,8 +1,8 @@
 
 <?php
 
-use App\Models\User;
 use App\Models\ClothingItem;
+use App\Models\User;
 use App\Services\OutfitSuggestionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

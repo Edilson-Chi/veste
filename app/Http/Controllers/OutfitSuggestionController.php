@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\OutfitSuggestionController;
 use App\Services\OutfitSuggestionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;

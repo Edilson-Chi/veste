@@ -57,8 +57,7 @@ class OutfitSuggestionService
 
         usort(
             $suggestions,
-            fn ($a, $b) =>
-                $b['score'] <=> $a['score']
+            fn ($a, $b) => $b['score'] <=> $a['score']
                 ?: strcmp($a['key'], $b['key'])
         );
 
