@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ClothingCategory;
+use App\Models\ClothingItem;
+use Illuminate\Support\Facades\Storage;
+
+class OutfitSuggestionService
+{
+    private const NEUTRALS = [
+        'black', 'white', 'grey', 'gray',
+        'beige', 'cream', 'brown', 'navy',
+    ];
+
+    private const COLOUR_PAIRS = [
+        'blue' => ['white', 'beige', 'brown'],
+        'red' => ['black', 'white', 'navy'],
+        'green' => ['white', 'beige', 'brown'],
+        'pink' => ['white', 'grey', 'beige'],
+        'yellow' => ['black', 'white', 'navy'],
+    ];
+
+    /**
+     * @return list<array{
+     *     score: int,
+     *     items: list<array{
+     *     id: int,
+     *     name: string,
+     *         category: string,
+     *         colour: string
+     *     }>
+     * }>
+     */
+    public function suggest(int $userId, int $limit = 5): array
+    {
+        $items = ClothingItem::query()
+            ->where('user_id', $userId)
+            ->get()
+            ->groupBy(fn ($item) => $item->category->value);
+
+        $tops = $items->get(ClothingCategory::Tops->value, collect());
+        $bottoms = $items->get(ClothingCategory::Bottoms->value, collect());
+        $dresses = $items->get(ClothingCategory::Dresses->value, collect());
+        $shoes = $items->get(ClothingCategory::Shoes->value, collect());
+        $outerwear = $items->get(ClothingCategory::Outerwear->value, collect());
+
+        $suggestions = [];
+
+        foreach ($tops as $top) {
+            foreach ($bottoms as $bottom) {
+                $this->addSuggestion($suggestions, [$top, $bottom]);
+
+                foreach ($shoes as $shoe) {
+                    $this->addSuggestion($suggestions, [$top, $bottom, $shoe]);
+                }
+
+                foreach ($outerwear as $jacket) {
+                    $this->addSuggestion($suggestions, [$top, $bottom, $jacket]);
+                }
+            }
+        }
+
+        foreach ($dresses as $dress) {
+            foreach ($shoes as $shoe) {
+                $this->addSuggestion($suggestions, [$dress, $shoe]);
+            }
+        }
+
+        usort(
+            $suggestions,
+            fn ($a, $b) => $b['score'] <=> $a['score']
+                ?: strcmp($a['key'], $b['key'])
+        );
+
+        return array_map(
+            fn ($suggestion) => [
+                'score' => $suggestion['score'],
+                'items' => $suggestion['items'],
+            ],
+            array_slice($suggestions, 0, max(0, $limit))
+        );
+    }
+
+    /**
+     * @param array<int, array{
+     *     key: string,
+     *     score: int,
+     *     items: list<array{
+     *         id: int,
+     *         name: string,
+     *         category: string,
+     *         colour: string
+     *     }>
+     * }> $suggestions
+     * @param  list<ClothingItem>  $items
+     */
+    private function addSuggestion(array &$suggestions, array $items): void
+    {
+        $score = 0;
+
+        for ($i = 0; $i < count($items); $i++) {
+            for ($j = $i + 1; $j < count($items); $j++) {
+                $score += $this->colourScore(
+                    $items[$i]->colour,
+                    $items[$j]->colour
+                );
+            }
+        }
+
+        $ids = array_map(fn ($item) => $item->id, $items);
+        sort($ids);
+
+        $suggestions[] = [
+            'key' => implode('-', $ids),
+            'score' => $score,
+
+            'items' => array_map(fn ($item) => [
+                'id' => $item->id,
+                'name' => $item->name,
+                'category' => $item->category->value,
+                'colour' => $item->colour,
+                'image_url' => $item->image_path
+                    ? Storage::disk('public')->url($item->image_path)
+                    : null,
+            ], $items),
+
+        ];
+    }
+
+    private function colourScore(string $first, string $second): int
+    {
+        $first = strtolower(trim($first));
+        $second = strtolower(trim($second));
+
+        if ($first === $second) {
+            return 3;
+        }
+
+        if (in_array($first, self::NEUTRALS, true)
+            || in_array($second, self::NEUTRALS, true)) {
+            return 2;
+        }
+
+        if (in_array($second, self::COLOUR_PAIRS[$first] ?? [], true)
+            || in_array($first, self::COLOUR_PAIRS[$second] ?? [], true)) {
+            return 3;
+        }
+
+        return 0;
+    }
+}
