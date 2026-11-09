@@ -1,7 +1,3 @@
-{{--
-    Landing page after login (FR011-LS011). Lists the user's pieces, newest
-    first. Filters and search arrive with the full Closet ticket.
---}}
 <x-layouts.app title="Closet">
     <div class="flex flex-col items-center gap-3 text-center">
         <h1 class="font-display text-5xl font-medium">Closet</h1>
@@ -9,7 +5,44 @@
             {{ trans_choice(':count piece|:count pieces', $items->count()) }}</p>
     </div>
 
-    @if ($items->isEmpty())
+    <form method="GET" action="{{ route('closet') }}" class="mx-auto mt-10 flex max-w-2xl items-center gap-4" role="search" aria-label="Search your closet">
+        <div class="flex min-w-0 flex-1 items-center border-b border-input focus-within:border-foreground">
+            <label for="search" class="sr-only">Find pieces by name, type or colour</label>
+            <input id="search" name="search" type="search" value="{{ $search }}" placeholder="Find a piece…" maxlength="255"
+                class="h-12 w-full min-w-0 border-0 bg-transparent font-body text-lg outline-none">
+            <button type="submit" aria-label="Search closet" class="inline-flex size-12 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <circle cx="10.5" cy="10.5" r="6.5" />
+                    <path d="m16 16 4 4" />
+                </svg>
+            </button>
+        </div>
+        <div class="relative shrink-0">
+            <label for="category" class="sr-only">Category</label>
+            <select id="category" name="category" onchange="this.form.requestSubmit()"
+                class="h-12 w-32 appearance-none border-0 bg-transparent pr-6 pl-1 font-body text-base outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <option value="">All pieces</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->value }}" @selected($categoryFilter === $category->value)>{{ ucfirst($category->value) }}</option>
+                @endforeach
+            </select>
+            <svg aria-hidden="true" class="pointer-events-none absolute top-1/2 right-0 size-4 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6" />
+            </svg>
+        </div>
+        <div class="flex size-8 shrink-0 items-center justify-center">
+            @if ($search !== '' || $categoryFilter !== '')
+                <a href="{{ route('closet') }}" aria-label="Clear search and filters" title="Clear search and filters"
+                    class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                    <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                        <path d="m6 6 12 12M6 18 18 6" />
+                    </svg>
+                </a>
+            @endif
+        </div>
+    </form>
+
+    @if (! $hasItems)
         <div class="mx-auto mt-6 flex max-w-xl flex-col items-center gap-3 text-center">
             <p class="font-body text-2xl">Your closet is empty</p>
             <p class="font-body text-lg text-muted-foreground">Add your first pieces to start building outfits.</p>
@@ -17,10 +50,15 @@
                 class="mt-4 inline-flex h-12 items-center justify-center rounded-md bg-primary px-6 font-label text-sm font-bold tracking-[0.2em] text-primary-foreground uppercase hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none">Add
                 a piece</a>
         </div>
+    @elseif ($items->isEmpty())
+        <div class="mx-auto mt-10 max-w-xl text-center">
+            <p class="font-body text-2xl">No matching pieces</p>
+            <p class="mt-3 font-body text-lg text-muted-foreground">Try another search or clear your filters to see all your pieces.</p>
+        </div>
     @else
         <ul class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             @foreach ($items as $item)
-                <li class="overflow-hidden rounded-md border border-border bg-card">
+                <li class="closet-item overflow-hidden rounded-md border border-border bg-card" style="--item-delay: {{ min($loop->index, 8) * 35 }}ms">
                     @if ($item->image_path)
                         <img src="{{ route('clothing.image', $item) }}" alt="{{ $item->name }}" loading="lazy"
                             class="aspect-square w-full bg-muted/40 object-contain">
