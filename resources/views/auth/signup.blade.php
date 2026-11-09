@@ -2,8 +2,8 @@
     <h1 class="sr-only">Create your Veste account</h1>
 
     {{-- signupForm (resources/js/app.js) drives the live checklist and the match check. --}}
-    <form method="POST" action="{{ route('register.store') }}" novalidate class="grid gap-6"
-        x-data="signupForm()" x-on:submit="busy = true" x-on:pageshow.window="busy = false">
+    <form method="POST" action="{{ route('register.store') }}" novalidate class="grid gap-6" x-data="signupForm()"
+        x-on:submit="busy = true" x-on:pageshow.window="busy = false">
         @csrf
 
         <div class="grid grid-cols-2 gap-4 sm:gap-6">
@@ -40,7 +40,9 @@
             <x-text-link :href="route('privacy')" target="_blank" rel="noopener noreferrer">Privacy Policy</x-text-link>
         </x-checkbox>
 
+        {{-- Not linked --}}
         <x-button class="w-full" data-test="register-user-button" x-bind:disabled="busy">Create account</x-button>
+
 
         <p class="text-center font-body text-lg">
             Already have an account?
