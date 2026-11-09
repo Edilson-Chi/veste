@@ -45,6 +45,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Clothing photo uploads (VSEPG6-82)
+    |--------------------------------------------------------------------------
+    |
+    | JPG or PNG up to 10 MB. The Add page reads the same limit for its
+    | in-browser check, so both sides always agree. PHP's own
+    | upload_max_filesize and post_max_size must be at least this large.
+    |
+    */
+
+    'upload_max_kilobytes' => 10 * 1024,
+
+    /*
+    |--------------------------------------------------------------------------
     | Reserved usernames
     |--------------------------------------------------------------------------
     |

@@ -34,6 +34,68 @@ Alpine.data('signupForm', () => ({
 }));
 
 /**
+ * Add page photo picker: checks type and size in the browser, shows a
+ * preview, and blocks the submit until the file is acceptable. The server
+ * repeats the same checks.
+ */
+const uploadTypes = ['image/jpeg', 'image/png'];
+
+Alpine.data('uploadForm', ({ maxBytes, error }) => ({
+    error,
+    preview: null,
+    busy: false,
+
+    pick(event) {
+        const file = event.target.files[0];
+
+        this.clearPreview();
+        this.error = this.check(file);
+
+        if (this.error) {
+            event.target.value = '';
+        } else if (file) {
+            this.preview = URL.createObjectURL(file);
+        }
+    },
+
+    check(file) {
+        if (!file) {
+            return 'Choose a photo of the piece to upload.';
+        }
+
+        if (!uploadTypes.includes(file.type)) {
+            return 'This file type is not supported. Upload a JPG or PNG image.';
+        }
+
+        if (file.size > maxBytes) {
+            return `This photo is larger than ${maxBytes / 1024 / 1024} MB. Choose a smaller one.`;
+        }
+
+        return null;
+    },
+
+    submit(event) {
+        this.error = this.check(this.$refs.file.files[0]);
+
+        if (this.error) {
+            event.preventDefault();
+            this.$refs.file.focus();
+
+            return;
+        }
+
+        this.busy = true;
+    },
+
+    clearPreview() {
+        if (this.preview) {
+            URL.revokeObjectURL(this.preview);
+            this.preview = null;
+        }
+    },
+}));
+
+/**
  * Light / dark / system choice on the Appearance settings page. The choice is
  * kept in localStorage and in the `appearance` cookie, which the server reads
  * to set the right class before the page paints.

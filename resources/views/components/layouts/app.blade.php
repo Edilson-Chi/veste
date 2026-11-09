@@ -10,6 +10,7 @@
 
                 <nav aria-label="Main" class="flex flex-1 items-center gap-1">
                     <x-nav-link :href="route('closet')" :active="request()->routeIs('closet')">Closet</x-nav-link>
+                    <x-nav-link :href="route('clothing.create')" :active="request()->routeIs('clothing.create')">Add</x-nav-link>
                     <x-nav-link :href="route('profile.edit')" :active="request()->routeIs('profile.edit', 'security.edit', 'appearance.edit')">Settings</x-nav-link>
                 </nav>
 
