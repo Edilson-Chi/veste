@@ -73,7 +73,7 @@ return [
     |
     */
 
-    'home' => '/closet',
+    'home' => '/dashboard',
 
     /*
     |--------------------------------------------------------------------------
@@ -114,9 +114,9 @@ return [
     |
     */
 
-    // Login lockout is App\Auth\VesteLoginRateLimiter (failures only, 15 min).
-    // Setting a named limiter here would replace it, so keep this empty.
-    'limiters' => [],
+    'limiters' => [
+        'login' => 'login',
+    ],
 
     /*
     |--------------------------------------------------------------------------

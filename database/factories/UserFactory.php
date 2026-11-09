@@ -24,14 +24,8 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
-        $firstName = fake()->firstName();
-        $lastName = fake()->lastName();
-
         return [
-            'name' => "{$firstName} {$lastName}",
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'username' => fake()->unique()->regexify('[a-z0-9_.]{8,20}'),
+            'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
@@ -51,12 +45,6 @@ class UserFactory extends Factory
 
     /**
      * Indicate that the model has two-factor authentication configured.
-     *
-     * No-op while two-factor authentication is disabled in config/fortify.php
-     * and its columns are not migrated. Fill in when the feature is enabled.
      */
-    public function withTwoFactor(): static
-    {
-        return $this;
-    }
+    public function withTwoFactor(): static {}
 }

@@ -12,11 +12,9 @@ trait PasswordValidationRules
      *
      * @return array<int, Password|ValidationRule|array<mixed>|string>
      */
-    protected function passwordRules(bool $confirmed = true): array
+    protected function passwordRules(): array
     {
-        $rules = ['required', 'string', Password::default()];
-
-        return $confirmed ? [...$rules, 'confirmed'] : $rules;
+        return ['required', 'string', Password::default(), 'confirmed'];
     }
 
     /**

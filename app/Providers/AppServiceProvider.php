@@ -2,16 +2,11 @@
 
 namespace App\Providers;
 
-use App\Auth\VesteLoginRateLimiter;
 use Carbon\CarbonImmutable;
-use Illuminate\Auth\AuthManager;
-use Illuminate\Auth\SessionGuard;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use Laravel\Fortify\LoginRateLimiter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(LoginRateLimiter::class, VesteLoginRateLimiter::class);
+        //
     }
 
     /**
@@ -29,21 +24,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
-        $this->configureRememberMe();
-    }
-
-    /**
-     * Cap the "Keep me logged in" cookie lifetime (FR008-LS008).
-     */
-    protected function configureRememberMe(): void
-    {
-        Auth::resolved(function (AuthManager $auth): void {
-            $guard = $auth->guard('web');
-
-            if ($guard instanceof SessionGuard) {
-                $guard->setRememberDuration((int) config('veste.remember_days') * 24 * 60);
-            }
-        });
     }
 
     /**
@@ -57,14 +37,14 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        // One password policy in every environment, matching FR004-LS004:
-        // 8+ characters, upper and lower case, a number and a symbol.
-        // resources/js/password-rules.js mirrors these checks for the
-        // live checklist; keep the two in step.
-        Password::defaults(fn (): Password => Password::min(8)
-            ->mixedCase()
-            ->numbers()
-            ->symbols(),
+        Password::defaults(fn (): ?Password => app()->isProduction()
+            ? Password::min(12)
+                ->mixedCase()
+                ->letters()
+                ->numbers()
+                ->symbols()
+                ->uncompromised()
+            : null,
         );
     }
 }
