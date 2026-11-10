@@ -19,13 +19,23 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        $input['name'] = trim(
+            (string) ($input['name'] ?? trim(
+                (string) ($input['first_name'] ?? '').' '.(string) ($input['last_name'] ?? ''),
+            )),
+        );
+
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
         ])->validate();
 
+        $nameParts = preg_split('/\s+/', $input['name'], 2) ?: [];
+
         return User::create([
             'name' => $input['name'],
+            'first_name' => $input['first_name'] ?? $nameParts[0],
+            'last_name' => $input['last_name'] ?? ($nameParts[1] ?? ''),
             'email' => $input['email'],
             'password' => $input['password'],
         ]);

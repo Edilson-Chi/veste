@@ -20,6 +20,12 @@ test('new users can register', function () {
         'password_confirmation' => 'password',
     ]);
 
+    $this->assertDatabaseHas('users', [
+        'email' => 'test@example.com',
+        'name' => 'Test User',
+        'first_name' => 'Test',
+        'last_name' => 'User',
+    ]);
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
 });
