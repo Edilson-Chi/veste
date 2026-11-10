@@ -66,6 +66,35 @@ Alpine.data('appearance', () => ({
     },
 }));
 
+Alpine.data('closetPage', (pieces) => ({
+    activeCategory: 'all',
+    search: '',
+    pieces,
+
+    get filteredPieces() {
+        const search = this.search.trim().toLowerCase();
+
+        return this.pieces.filter((piece) => {
+            const matchesCategory =
+                this.activeCategory === 'all' ||
+                piece.category === this.activeCategory;
+            const matchesSearch = piece.name.toLowerCase().includes(search);
+
+            return matchesCategory && matchesSearch;
+        });
+    },
+
+    matches(name, category) {
+        const normalizedName = name.toLowerCase();
+
+        return this.filteredPieces.some(
+            (piece) =>
+                piece.name.toLowerCase() === normalizedName &&
+                piece.category === category,
+        );
+    },
+}));
+
 // Follow the operating system when the user chose "system".
 window
     .matchMedia('(prefers-color-scheme: dark)')
