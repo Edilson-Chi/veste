@@ -32,3 +32,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     ])->name('suggestions.generate');
 });
 require __DIR__.'/settings.php';
+require __DIR__.'/mirror.php';
