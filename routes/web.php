@@ -15,6 +15,7 @@ Route::view('privacy', 'legal.privacy')->name('privacy');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('closet', [ClothingItemController::class, 'index'])->name('closet');
+    Route::delete('closet/items/{clothingItem}', [ClothingItemController::class, 'destroy'])->name('clothing.destroy');
     Route::get('closet/items/{clothingItem}/image', [ClothingItemController::class, 'image'])->name('clothing.image');
 
     Route::get('add', [ClothingItemController::class, 'create'])->name('clothing.create');

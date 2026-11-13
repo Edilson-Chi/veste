@@ -110,6 +110,26 @@ class ClothingItemController extends Controller
         ]);
     }
 
+    public function destroy(ClothingItem $clothingItem): RedirectResponse
+    {
+        Gate::authorize('delete', $clothingItem);
+
+        $name = $clothingItem->name;
+        $paths = array_values(array_unique(array_filter([
+            $clothingItem->image_path,
+            $clothingItem->source_photo_path,
+        ])));
+
+        $clothingItem->delete();
+
+        if ($paths !== []) {
+            rescue(fn () => Storage::delete($paths));
+        }
+
+        return to_route('closet')
+            ->with('toast', ['type' => 'success', 'message' => __('Deleted :name from your closet.', ['name' => $name])]);
+    }
+
     private function uploadFailed(): RedirectResponse
     {
         return to_route('clothing.create')
