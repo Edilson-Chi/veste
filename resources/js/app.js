@@ -1,6 +1,54 @@
 import Alpine from 'alpinejs';
 import { passwordRules } from './password-rules';
 
+Alpine.data('clothingEditor', () => ({
+    busy: false,
+    errors: {},
+    message: '',
+
+    open() {
+        this.$refs.editForm.reset();
+        this.errors = {};
+        this.message = '';
+        this.$refs.dialog.showModal();
+    },
+
+    async save() {
+        if (this.busy) return;
+        this.busy = true;
+        this.errors = {};
+        this.message = '';
+        const form = this.$refs.editForm;
+        const fields = new FormData(form);
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': fields.get('_token'),
+                },
+                body: JSON.stringify(Object.fromEntries(fields)),
+            });
+            const result = await response.json();
+
+            if (response.status === 422) {
+                this.errors = result.errors;
+                this.$nextTick(() => form.querySelector('[aria-invalid="true"]')?.focus());
+            } else if (response.ok) {
+                window.location.assign(result.redirect);
+            } else {
+                this.message = 'We couldn’t save your changes. Please try again.';
+            }
+        } catch {
+            this.message = 'We couldn’t save your changes. Please try again.';
+        } finally {
+            this.busy = false;
+        }
+    },
+}));
+
 /**
  * Sign up form: drives the live password checklist and the match check, and
  * the busy flag that stops double submits. The inputs stay ordinary form
