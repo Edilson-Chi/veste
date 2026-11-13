@@ -7,6 +7,11 @@ use App\Models\User;
 
 class ClothingItemPolicy
 {
+    public function update(User $user, ClothingItem $clothingItem): bool
+    {
+        return $clothingItem->user_id === $user->id;
+    }
+
     public function delete(User $user, ClothingItem $clothingItem): bool
     {
         return $clothingItem->user_id === $user->id;

@@ -68,13 +68,17 @@
         <ul class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             @foreach ($items as $item)
                 <li class="closet-item flex flex-col overflow-hidden rounded-md border border-border bg-card"
-                    style="--item-delay: {{ min($loop->index, 8) * 35 }}ms">
+                    x-data="clothingEditor" style="--item-delay: {{ min($loop->index, 8) * 35 }}ms">
                     @if ($item->image_path)
-                        <img src="{{ route('clothing.image', $item) }}" alt="{{ $item->name }}" loading="lazy"
-                            class="aspect-square w-full bg-muted/40 object-contain">
+                        <button type="button" x-on:click="open()" aria-label="Edit {{ $item->name }}"
+                            class="block w-full cursor-pointer focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                            <img src="{{ route('clothing.image', $item) }}" alt="{{ $item->name }}" loading="lazy"
+                                class="aspect-square w-full bg-muted/40 object-contain">
+                        </button>
                     @endif
                     <div class="relative mt-auto px-3 py-2 pr-14">
-                        <button class="font-body text-lg">{{ $item->name }}</button>
+                        <button type="button" x-on:click="open()"
+                            class="font-body text-lg text-left hover:underline">{{ $item->name }}</button>
                         <p class="font-label text-xs tracking-[0.2em] text-muted-foreground uppercase">
                             {{ $item->colour }} · {{ $item->category->value }}</p>
                         <form method="POST" action="{{ route('clothing.destroy', $item) }}"
@@ -82,15 +86,18 @@
                             onsubmit="return window.confirm('Delete this piece from your closet? This cannot be undone.');">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" aria-label="Delete {{ $item->name }}" title="Delete {{ $item->name }}"
+                            <button type="submit" aria-label="Delete {{ $item->name }}"
+                                title="Delete {{ $item->name }}"
                                 class="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                                 <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round">
                                     <path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" />
                                 </svg>
                             </button>
                         </form>
                     </div>
+                    <x-clothing-editor :item="$item" :categories="$categories" />
                 </li>
             @endforeach
         </ul>
