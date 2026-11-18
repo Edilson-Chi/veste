@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClothingItemController;
 use App\Http\Controllers\OutfitSuggestionController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
@@ -26,12 +27,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/suggestions', [
-        OutfitSuggestionController::class, 'index',
+        OutfitSuggestionController::class,
+        'index',
     ])->name('suggestions.index');
 
     Route::get('/suggestions/generate', [
-        OutfitSuggestionController::class, 'generate',
+        OutfitSuggestionController::class,
+        'generate',
     ])->name('suggestions.generate');
+
+    Route::get('profile', [ProfileController::class, 'show'])
+        ->name('profile.show');
 });
 require __DIR__.'/settings.php';
 require __DIR__.'/mirror.php';
