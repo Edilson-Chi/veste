@@ -2,17 +2,9 @@
     <div class="space-y-10">
 
         {{-- Profile heading --}}
-        <section class="space-y-6">
-            <div>
-                <h1 class="font-display text-6xl font-medium">
-                    Profile
-                </h1>
-                <p class="mt-2 font-label text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                    {{ '@' . ($user->username ?: 'user' . $user->id) }}
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-8">
+        <section class="space-y-3">
+            {{-- This part is for the profile picture, Looks and Pieces --}}
+            <div class="flex flex-wrap items-center gap-15">
                 {{-- Initials avatar --}}
                 @php
                     $initials = collect(explode(' ', trim($user->name)))
@@ -27,7 +19,7 @@
                     {{ $initials ?: '?' }}
                 </div>
 
-                <div class="grid flex-1 grid-cols-2 gap-6 text-center sm:max-w-sm">
+                <div class="flex items-center gap-16 text-center">
                     <div>
                         <p class="font-display text-4xl">{{ $looksCount }}</p>
                         <p class="font-label text-xs uppercase tracking-widest text-muted-foreground">
@@ -42,6 +34,19 @@
                         </p>
                     </div>
                 </div>
+
+                <a href="{{ route('profile.edit') }}" class="ml-auto" aria-label="Settings">
+                    <span class="material-symbols-outlined">
+                        settings
+                    </span>
+                </a>
+            </div>
+
+            {{-- This is the @username displayed --}}
+            <div>
+                <p class="mt-2 font-label text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                    {{ '@' . ($user->username ?: 'user' . $user->id) }}
+                </p>
             </div>
 
             <div>
