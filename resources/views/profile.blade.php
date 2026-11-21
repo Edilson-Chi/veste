@@ -63,8 +63,8 @@
                 </div>
 
                 <div>
-                    <p class="mt-2 font-body text-lg text-muted-foreground">
-                        {{ $user->bio ?: 'My closet, my personal style.' }}
+                    <p class="overflow-y-auto mt-2 max-w-90 max-h-40 font-body text-lg text-muted-foreground">
+                        {!! nl2br(e($user->bio ?: 'Add a Bio...')) !!}
                     </p>
                 </div>
 

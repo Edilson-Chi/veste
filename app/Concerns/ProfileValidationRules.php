@@ -17,6 +17,7 @@ trait ProfileValidationRules
     {
         return [
             'name' => $this->nameRules(),
+            'bio' => ['nullable', 'string', 'max:150'],
             'email' => $this->emailRules($userId),
         ];
     }
