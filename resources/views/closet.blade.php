@@ -1,6 +1,6 @@
 <x-layouts.app title="Closet">
     <div class="flex flex-col items-center gap-3 text-center">
-        <h1 class="font-display text-5xl font-medium">Closet</h1>
+        <h1 class="font-display text-5xl font-medium">{{ auth()->user()->first_name }}'s Closet</h1>
         <p class="font-label text-xs tracking-[0.2em] text-muted-foreground uppercase">
             {{ trans_choice(':count piece|:count pieces', $items->count()) }}</p>
     </div>

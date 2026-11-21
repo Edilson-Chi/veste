@@ -2,9 +2,9 @@
     <div class="space-y-10">
 
         {{-- Profile heading --}}
-        <section class="space-y-3">
+        <section class="space-y-3 flex justify-center">
             {{-- This part is for the profile picture, Looks and Pieces --}}
-            <div class="flex flex-wrap items-center gap-15">
+            <div class="flex items-center mr-5 md:mr-6 lg:mr-8">
                 {{-- Initials avatar --}}
                 @php
                     $initials = collect(explode(' ', trim($user->name)))
@@ -15,62 +15,69 @@
                 @endphp
 
                 <div
-                    class="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-primary font-display text-3xl text-primary-foreground">
+                    class="inline-flex h-28 w-28 md:h-40 md:w-40 shrink-0 items-center justify-center rounded-full bg-primary font-display text-3xl text-primary-foreground">
                     {{ $initials ?: '?' }}
                 </div>
+            </div>
 
-                <div class="flex items-center gap-16 text-center">
+            <div class="w-auto lg:w-120">
+                {{-- This is the @username displayed --}}
+                <div>
+                    <p class="mt-2 font-label text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                        {{ '@' . ($user->username ?: 'user' . $user->id) }}
+                    </p>
+                </div>
+
+                <div class="flex">
+                    <h2 class="font-display text-3xl">{{ $user->name }}</h2>
+
+                    <div class="ml-3.5 mr-6">
+                        <a href="{{ route('profile.edit') }}" class="inline-flex mt-1.5 items-center justify-center">
+                            <span class="material-symbols-outlined">
+                                Edit
+                            </span>
+                        </a>
+                    </div>
+
+                    <a href="{{ route('profile.edit') }}" class="ml-auto pt-1.5" aria-label="Settings">
+                        <span class="material-symbols-outlined">
+                            settings
+                        </span>
+                    </a>
+                </div>
+
+                <div id="profile-looks-pieces" class="flex items-center gap-16 text-center">
                     <div>
-                        <p class="font-display text-4xl">{{ $looksCount }}</p>
+                        <p class="font-display mb-2 text-4xl">{{ $looksCount }}</p>
                         <p class="font-label text-xs uppercase tracking-widest text-muted-foreground">
                             Looks
                         </p>
                     </div>
 
                     <div>
-                        <p class="font-display text-4xl">{{ $piecesCount }}</p>
+                        <p class="font-display mb-2 text-4xl">{{ $piecesCount }}</p>
                         <p class="font-label text-xs uppercase tracking-widest text-muted-foreground">
                             Pieces
                         </p>
                     </div>
                 </div>
 
-                <a href="{{ route('profile.edit') }}" class="ml-auto" aria-label="Settings">
-                    <span class="material-symbols-outlined">
-                        settings
-                    </span>
-                </a>
-            </div>
+                <div>
+                    <p class="mt-2 font-body text-lg text-muted-foreground">
+                        {{ $user->bio ?: 'My closet, my personal style.' }}
+                    </p>
+                </div>
 
-            {{-- This is the @username displayed --}}
-            <div>
-                <p class="mt-2 font-label text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                    {{ '@' . ($user->username ?: 'user' . $user->id) }}
-                </p>
             </div>
-
-            <div>
-                <h2 class="font-display text-3xl">{{ $user->name }}</h2>
-                <p class="mt-2 font-body text-lg text-muted-foreground">
-                    {{ $user->bio ?: 'My closet, my personal style.' }}
-                </p>
-            </div>
-
-            <a href="{{ route('profile.edit') }}"
-                class="inline-flex min-h-11 items-center justify-center rounded-md border border-foreground px-8 font-label text-xs font-bold uppercase tracking-[0.2em] transition-colors hover:bg-accent">
-                Edit Profile
-            </a>
         </section>
 
         {{-- Clothing categories --}}
-        <section class="space-y-5">
-            <h2 class="font-display text-3xl">My Categories</h2>
-
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <section>
+            <div class="flex justify-star md:justify-center lg:justify-center overflow-x-auto gap-3">
                 @foreach ($categories as $category)
                     <a href="{{ route('closet', ['category' => $category['value']]) }}"
-                        class="rounded-md border border-border p-4 text-center transition-colors hover:bg-accent">
-                        <p class="font-display text-3xl">
+                        class="w-27 md:w-40 lg:w-40 shrink-0 rounded-md border border-border p-0.5 md:p-2 lg:p-2 text-center transition-colors hover:bg-accent">
+                        <p class="font-display text-xl lg:text-3xl">
                             {{ $category['count'] }}
                         </p>
                         <p class="mt-2 font-label text-xs uppercase tracking-widest">
