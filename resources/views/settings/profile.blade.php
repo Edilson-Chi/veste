@@ -6,6 +6,8 @@
 
         <x-field name="name" label="Name" autocomplete="name" :value="auth()->user()->name" />
 
+        <x-field name="username" label="Username" :value="auth()->user()->username" />
+
         <x-field name='bio' label='Bio' :multiline="true" rows="4" :value="auth()->user()->bio" maxlength="150"
             hint="Up to 150 characters." />
 

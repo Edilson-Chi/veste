@@ -29,7 +29,7 @@
                 </div>
 
                 <div class="flex">
-                    <h2 class="font-display text-3xl">{{ $user->name }}</h2>
+                    <h2 class="font-display text-2xl lg:text-3xl">{{ $user->name }}</h2>
 
                     <div class="ml-3.5 mr-6">
                         <a href="{{ route('profile.edit') }}" class="inline-flex mt-1.5 items-center justify-center">
@@ -46,16 +46,16 @@
                     </a>
                 </div>
 
-                <div id="profile-looks-pieces" class="flex items-center gap-16 text-center">
+                <div id="profile-looks-pieces" class="flex items-center gap-5 md:gap-16 lg:gap-16 text-center">
                     <div>
-                        <p class="font-display mb-2 text-4xl">{{ $looksCount }}</p>
+                        <p class="font-display mb-2 text-2xl md:text-3xl lg:text-4xl">{{ $looksCount }}</p>
                         <p class="font-label text-xs uppercase tracking-widest text-muted-foreground">
                             Looks
                         </p>
                     </div>
 
                     <div>
-                        <p class="font-display mb-2 text-4xl">{{ $piecesCount }}</p>
+                        <p class="font-display mb-1 lg:mb-2 text-2xl md:text-3xl lg:text-4xl">{{ $piecesCount }}</p>
                         <p class="font-label text-xs uppercase tracking-widest text-muted-foreground">
                             Pieces
                         </p>
@@ -63,7 +63,8 @@
                 </div>
 
                 <div>
-                    <p class="overflow-y-auto mt-2 max-w-90 max-h-40 font-body text-lg text-muted-foreground">
+                    <p
+                        class="overflow-y-auto mt-2 max-w-90 max-h-40 font-body text-sm md:text-lg lg:text-lg text-muted-foreground">
                         {!! nl2br(e($user->bio ?: 'Add a Bio...')) !!}
                     </p>
                 </div>
