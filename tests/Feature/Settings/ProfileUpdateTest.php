@@ -19,6 +19,7 @@ test('profile information can be updated', function () {
         ->actingAs($user)
         ->patch(route('profile.update'), [
             'name' => 'Test User',
+            'username' => 'biggboss',
             'bio' => 'I collect pokemon cards!',
             'email' => 'test@example.com',
         ]);
@@ -30,18 +31,20 @@ test('profile information can be updated', function () {
     $user->refresh();
 
     expect($user->name)->toBe('Test User');
+    expect($user->username)->toBe('biggboss');
     expect($user->bio)->toBe('I collect pokemon cards!');
     expect($user->email)->toBe('test@example.com');
     expect($user->email_verified_at)->toBeNull();
 });
 
-test('email verification status is unchanged when the email address is unchanged', function () {
-    $user = User::factory()->create();
+test('create a user with a known valid username and submit that same username', function () {
+    $user = User::factory()->create(['username' => 'testuser']);
 
     $response = $this
         ->actingAs($user)
         ->patch(route('profile.update'), [
             'name' => 'Test User',
+            'username' => $user->username,
             'email' => $user->email,
         ]);
 
