@@ -33,6 +33,7 @@ test('profile update status is rendered after redirect', function () {
 
     $this->actingAs($user)->patch(route('profile.update'), [
         'name' => 'Updated name',
+        'username' => 'testuser',
         'email' => $user->email,
     ])->assertSessionHas('toast.message', 'Profile updated.');
 
