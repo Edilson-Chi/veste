@@ -24,13 +24,10 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
-        $firstName = fake()->firstName();
-        $lastName = fake()->lastName();
+        $name = fake()->name();
 
         return [
-            'name' => "{$firstName} {$lastName}",
-            'first_name' => $firstName,
-            'last_name' => $lastName,
+            'name' => $name,
             'username' => fake()->unique()->regexify('[a-z0-9_.]{8,20}'),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),

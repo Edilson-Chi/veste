@@ -16,8 +16,6 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string $name
- * @property string|null $first_name
- * @property string|null $last_name
  * @property string|null $username
  * @property string|null $bio
  * @property string|null $avatar_path

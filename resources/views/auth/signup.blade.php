@@ -6,9 +6,8 @@
         x-on:submit="busy = true" x-on:pageshow.window="busy = false">
         @csrf
 
-        <div class="grid grid-cols-2 gap-4 sm:gap-6">
-            <x-field name="first_name" label="First name" autocomplete="given-name" />
-            <x-field name="last_name" label="Last name" autocomplete="family-name" />
+        <div>
+            <x-field name="name" label="name" autocomplete="name" />
         </div>
 
         <x-field name="username" label="Username" leading="@" autocomplete="username" autocapitalize="none"
@@ -40,7 +39,6 @@
             <x-text-link :href="route('privacy')" target="_blank" rel="noopener noreferrer">Privacy Policy</x-text-link>
         </x-checkbox>
 
-        {{-- Not linked --}}
         <x-button class="w-full" data-test="register-user-button" x-bind:disabled="busy">Create account</x-button>
 
 

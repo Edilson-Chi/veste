@@ -17,7 +17,7 @@ class RegisterResponse extends FortifyRegisterResponse
         if (! $request->wantsJson()) {
             $request->session()->flash('toast', [
                 'type' => 'success',
-                'message' => __('Welcome to Veste, :name', ['name' => $request->user()->first_name]),
+                'message' => __('Welcome to Veste, :name', ['name' => $request->user()->name]),
             ]);
         }
 
