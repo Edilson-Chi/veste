@@ -15,6 +15,7 @@
                     <x-nav-link :href="route('profile.show')" :active="request()->routeIs('profile.show')">
                         Profile
                     </x-nav-link>
+                    <x-nav-link :href="route('calendar.index')" :active="request()->routeIs('calendar.*')">Calendar</x-nav-link>
                 </nav>
 
             </div>

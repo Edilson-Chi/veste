@@ -42,12 +42,7 @@ class CreateNewUser implements CreatesNewUsers
 
         return User::create([
             'name' => $input['name'],
-<<<<<<< HEAD
             'username' => $input['username'],
-=======
-            'first_name' => $input['first_name'] ?? $nameParts[0],
-            'last_name' => $input['last_name'] ?? ($nameParts[1] ?? ''),
->>>>>>> a6fc44e6c6548faaa14cd6060ddf4c04e66d4b2b
             'email' => $input['email'],
             'password' => $input['password'],
             'terms_accepted_at' => now(),
