@@ -1,10 +1,15 @@
 <x-layouts.settings title="Profile" description="Update your name and email address.">
-    <form method="POST" action="{{ route('profile.update') }}" novalidate class="grid gap-6"
-        x-data="{ busy: false }" x-on:submit="busy = true" x-on:pageshow.window="busy = false">
+    <form method="POST" action="{{ route('profile.update') }}" novalidate class="grid gap-6" x-data="{ busy: false }"
+        x-on:submit="busy = true" x-on:pageshow.window="busy = false">
         @csrf
         @method('PATCH')
 
         <x-field name="name" label="Name" autocomplete="name" :value="auth()->user()->name" />
+
+        <x-field name="username" label="Username" :value="auth()->user()->username" />
+
+        <x-field name='bio' label='Bio' :multiline="true" rows="4" :value="auth()->user()->bio" maxlength="150"
+            hint="Up to 150 characters." />
 
         <x-field name="email" label="Email" type="email" autocomplete="username" autocapitalize="none"
             spellcheck="false" :value="auth()->user()->email" />
@@ -34,8 +39,35 @@
         @csrf
     </form>
 
-    <div class="space-y-4 border-t border-border pt-8">
+    <div class="space-y-4 border-t border-border pt-4">
+        {{-- Log Out button --}}
         <div>
+            <h3 class="font-display text-2xl text-destructive">Log out from Veste</h3>
+        </div>
+        <div class="flex items-center gap-4" x-data>
+            <x-button type="button" x-on:click="$refs.logOutDialog.showModal()"
+                class="inline-flex min-h-11 items-center rounded-sm px-2 font-label text-xs font-bold tracking-[0.2em] uppercase hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                Log out
+            </x-button>
+
+            <dialog x-ref="logOutDialog" aria-labelledby="logout-dialog"
+                class=" m-auto w-[calc(100%-2rem)] max-w-md rounded-md border border-border bg-background p-6 text-foreground">
+                <form method="POST" action="{{ route('logout') }}" x-data="{ busy: false }" x-on:submit="busy = true">
+                    @csrf
+                    <h3 id="log-out-title" class="font-display text-2xl font-medium">Log Out?</h3>
+                    <p class="mt-2 font-body text-lg text-muted-foreground">Are you sure you want to log out from
+                        {{ auth()->user()->name }}'s account?</p>
+                    <div class="flex justify-end gap-3">
+                        <x-button type="button" variant="outline"
+                            x-on:click="$el.closest('dialog').close()">Cancel</x-button>
+                        <x-button variant="destructive" data-test="confirm-logout-user-button"
+                            x-blind:disabled="busy">Log Out</x-button>
+                    </div>
+                </form>
+            </dialog>
+        </div>
+
+        <div class="border-t pt-4">
             <h3 class="font-display text-2xl font-medium">Delete account</h3>
             <p class="mt-1 font-body text-lg text-muted-foreground">Delete your account and all of its resources.</p>
         </div>

@@ -52,8 +52,8 @@ test('password can be reset with valid token', function () {
         $response = $this->post(route('password.update'), [
             'token' => $notification->token,
             'email' => $user->email,
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'Str0ng!Reset',
+            'password_confirmation' => 'Str0ng!Reset',
         ]);
 
         $response
@@ -75,4 +75,23 @@ test('password cannot be reset with invalid token', function () {
     ]);
 
     $response->assertSessionHasErrors('email');
+});
+
+test('a reset password must meet the same policy as sign up', function () {
+    Notification::fake();
+
+    $user = User::factory()->create();
+
+    $this->post(route('password.email'), ['email' => $user->email]);
+
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $this->post(route('password.update'), [
+            'token' => $notification->token,
+            'email' => $user->email,
+            'password' => 'alllowercase1!',
+            'password_confirmation' => 'alllowercase1!',
+        ])->assertSessionHasErrors(['password' => 'Add at least 1 uppercase and 1 lowercase letter.']);
+
+        return true;
+    });
 });

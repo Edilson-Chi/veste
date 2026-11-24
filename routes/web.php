@@ -1,39 +1,43 @@
 <?php
 
-use App\Models\ClothingItem;
-use Illuminate\Http\Request;
+use App\Http\Controllers\ClothingItemController;
+use App\Http\Controllers\OutfitSuggestionController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
-Route::inertia('/', 'welcome')->name('home');
-
-Route::middleware(['auth', 'verified'])->get('closet', function (Request $request) {
-    $pieces = ClothingItem::query()
-        ->where('user_id', $request->user()->id)
-        ->with('starterPiece')
-        ->latest()
-        ->get()
-        ->map(function (ClothingItem $item): array {
-            $imagePath = $item->image_path ?? $item->starterPiece?->image_path;
-
-            return [
-                'name' => $item->name,
-                'category' => $item->category->value,
-                'colour' => $item->colour,
-                'colour_hex' => preg_match('/\A#[0-9A-Fa-f]{6}\z/', (string) $item->colour_hex) === 1
-                    ? $item->colour_hex
-                    : '#d9c6b4',
-                'image_url' => $imagePath !== null && Storage::disk('public')->exists($imagePath)
-                    ? Storage::disk('public')->url($imagePath)
-                    : null,
-            ];
-        });
-
-    return view('closet', ['pieces' => $pieces]);
-})->name('closet');
-
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+Route::middleware('guest')->group(function () {
+    Route::get('/', [AuthenticatedSessionController::class, 'create'])->name('home');
+    Route::view('signup', 'auth.signup')->name('signup');
 });
 
+Route::view('terms', 'legal.terms')->name('terms');
+Route::view('privacy', 'legal.privacy')->name('privacy');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('closet', [ClothingItemController::class, 'index'])->name('closet');
+    Route::patch('closet/items/{clothingItem}', [ClothingItemController::class, 'update'])->name('clothing.update');
+    Route::delete('closet/items/{clothingItem}', [ClothingItemController::class, 'destroy'])->name('clothing.destroy');
+    Route::get('closet/items/{clothingItem}/image', [ClothingItemController::class, 'image'])->name('clothing.image');
+
+    Route::get('add', [ClothingItemController::class, 'create'])->name('clothing.create');
+    Route::post('add', [ClothingItemController::class, 'store'])
+        ->middleware('throttle:30,1')->name('clothing.store');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/suggestions', [
+        OutfitSuggestionController::class,
+        'index',
+    ])->name('suggestions.index');
+
+    Route::get('/suggestions/generate', [
+        OutfitSuggestionController::class,
+        'generate',
+    ])->name('suggestions.generate');
+
+    Route::get('profile', [ProfileController::class, 'show'])
+        ->name('profile.show');
+});
 require __DIR__.'/settings.php';
+require __DIR__.'/mirror.php';
