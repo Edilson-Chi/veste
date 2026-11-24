@@ -27,6 +27,10 @@ and JavaScript using `package.json` and `package-lock.json`. The ignored
 contains Composer dependencies. Node is used for asset builds and the local
 Vite server; Laravel serves the application through PHP.
 
+The signed-in Closet page displays saved clothing pieces with category filters
+and search. New closets show a clearly labeled sample edit until pieces are
+added.
+
 ## Local setup
 
 Use the PHP and Node versions supported by `composer.json` and `package.json`.
