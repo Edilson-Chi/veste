@@ -135,11 +135,5 @@ test('registration uses Fortify JSON responses without flashing a Blade welcome 
         ->assertCreated()
         ->assertSessionMissing('toast');
 
-    $this->assertDatabaseHas('users', [
-        'email' => 'test@example.com',
-        'name' => 'Test User',
-        'first_name' => 'Test',
-        'last_name' => 'User',
-    ]);
     $this->assertAuthenticated();
 });

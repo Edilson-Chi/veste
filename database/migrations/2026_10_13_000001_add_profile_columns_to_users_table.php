@@ -15,36 +15,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            if (! Schema::hasColumn('users', 'first_name')) {
-                $table->string('first_name', 100)->nullable();
-            }
-            if (! Schema::hasColumn('users', 'last_name')) {
-                $table->string('last_name', 100)->nullable();
-            }
-            if (! Schema::hasColumn('users', 'username')) {
-                $table->string('username', 30)->nullable()->unique();
-            }
-            if (! Schema::hasColumn('users', 'bio')) {
-                $table->string('bio', 160)->nullable();
-            }
-            if (! Schema::hasColumn('users', 'avatar_path')) {
-                $table->string('avatar_path')->nullable();
-            }
-            if (! Schema::hasColumn('users', 'location_label')) {
-                $table->string('location_label')->nullable();
-            }
-            if (! Schema::hasColumn('users', 'latitude')) {
-                $table->decimal('latitude', 9, 6)->nullable();
-            }
-            if (! Schema::hasColumn('users', 'longitude')) {
-                $table->decimal('longitude', 9, 6)->nullable();
-            }
-            if (! Schema::hasColumn('users', 'is_private')) {
-                $table->boolean('is_private')->default(false);
-            }
-            if (! Schema::hasColumn('users', 'terms_accepted_at')) {
-                $table->timestamp('terms_accepted_at')->nullable();
-            }
+            $table->string('first_name', 100)->nullable();
+            $table->string('last_name', 100)->nullable();
+            $table->string('username', 30)->nullable()->unique();
+            $table->string('bio', 160)->nullable();
+            $table->string('avatar_path')->nullable();
+            $table->string('location_label')->nullable();
+            $table->decimal('latitude', 9, 6)->nullable();
+            $table->decimal('longitude', 9, 6)->nullable();
+            $table->boolean('is_private')->default(false);
+            $table->timestamp('terms_accepted_at')->nullable();
         });
     }
 
