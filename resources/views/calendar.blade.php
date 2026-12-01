@@ -178,100 +178,140 @@
                         </form>
                     </div>
 
-                    <div class="flex items-center justify-between">
+                   <div class="flex items-center justify-between gap-2">
                         <button type="button"
-                                @click="showEventInput = !showEventInput"
-                                class="rounded border border-border px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase hover:bg-muted">
-                            Add Event
-                        </button>
+                         @click="showEventInput = !showEventInput"
+                        class="rounded border border-border px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase hover:bg-muted">
+                     Add Event
+                    </button>
 
-                        <span class="rounded bg-foreground px-3 py-1.5 text-[10px] tracking-[0.15em] text-background uppercase"
-                              x-text="currentEntry.status"></span>
-                    </div>
+                    <form :action="'/calendar/' + currentEntry.id + '/toggle-status'" method="POST">
+                    @csrf
+                    @method('PATCH')
+                <button type="submit"
+                :class="currentEntry.status === 'logged'
+                    ? 'bg-foreground text-background border-foreground'
+                    : 'bg-transparent text-foreground border-border hover:bg-muted'"
+                class="flex items-center gap-1.5 rounded border px-3.5 py-1.5 text-[10px] tracking-[0.15em] uppercase transition">
+            <span x-text="currentEntry.status === 'logged' ? '✓ Worn' : '○ Not Worn'"></span>
+        </button>
+    </form>
+            </div>
                 </div>
             </template>
 
             <!-- STATE B: Selected Date is Empty (Right Mockup Screen) -->
-            <template x-if="!currentEntry">
-                <div>
-                    <div class="mb-4 flex gap-2">
-                        <span class="rounded bg-foreground px-3 py-1.5 text-[10px] tracking-[0.15em] text-background uppercase">
-                            Plan Outfit
-                        </span>
-                        <button type="button"
-                                @click="showEventInput = true"
-                                class="rounded border border-border px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase hover:bg-muted">
-                            Add Event
-                        </button>
-                    </div>
+<template x-if="!currentEntry">
+    <div x-data="{ selectedStatus: 'planned' }">
+        <div class="mb-4 flex gap-2">
+            <span class="rounded bg-foreground px-3 py-1.5 text-[10px] tracking-[0.15em] text-background uppercase">
+                Plan Outfit
+            </span>
+            <button type="button"
+                    @click="showEventInput = true"
+                    class="rounded border border-border px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase hover:bg-muted">
+                Add Event
+            </button>
+        </div>
 
-                    <form action="{{ route('calendar.store') }}" method="POST">
-                        @csrf
-                        <input type="hidden" name="entry_date" :value="selectedDate">
+        <form action="{{ route('calendar.store') }}" method="POST">
+            @csrf
+            <input type="hidden" name="entry_date" :value="selectedDate">
 
-                        <div class="mb-4">
-                            <label for="event_name" class="mb-1 block text-[9px] tracking-[0.2em] uppercase opacity-70">
-                                Name
-                            </label>
-                            <input id="event_name"
-                                   type="text"
-                                   name="name"
-                                   x-model="draftEventName"
-                                   placeholder="Interview, brunch, date night"
-                                   class="w-full border-b border-border bg-transparent py-2 font-display text-sm focus:border-foreground focus:outline-none">
-                        </div>
+            <div class="mb-4">
+                <label for="event_name" class="mb-1 block text-[9px] tracking-[0.2em] uppercase opacity-70">
+                    Name
+                </label>
+                <input id="event_name"
+                       type="text"
+                       name="name"
+                       x-model="draftEventName"
+                       placeholder="Interview, brunch, date night"
+                       class="w-full border-b border-border bg-transparent py-2 font-display text-sm focus:border-foreground focus:outline-none">
+            </div>
 
-                        <div class="mb-5">
-                            <label class="mb-2 block text-[9px] tracking-[0.2em] uppercase opacity-70">
-                                Outfit
-                            </label>
+            <div class="mb-5">
+                <label class="mb-2 block text-[9px] tracking-[0.2em] uppercase opacity-70">
+                    Outfit
+                </label>
 
-                            <!-- Saved Mirror Outfits -->
-                            @if($outfits->isNotEmpty())
-                                <div class="mb-3 flex gap-3 overflow-x-auto pb-2">
-                                    @foreach($outfits as $outfit)
-                                        <label class="shrink-0 cursor-pointer">
-                                            <input type="radio" name="outfit_id" value="{{ $outfit->id }}" class="peer hidden">
-                                            <div class="flex h-28 w-24 flex-col items-center justify-center rounded-lg border border-border bg-muted p-2 text-center peer-checked:border-foreground peer-checked:ring-1 peer-checked:ring-foreground">
-                                                @if($outfit->items->first())
-                                                    <img src="{{ route('clothing.image', $outfit->items->first()) }}"
-                                                         alt="{{ $outfit->name }}"
-                                                         class="mb-1 h-12 w-12 object-contain">
-                                                @endif
-                                                <span class="font-display text-[11px] leading-tight italic">{{ $outfit->name }}</span>
-                                            </div>
-                                        </label>
-                                    @endforeach
+                <!-- Saved Mirror Outfits -->
+                @if($outfits->isNotEmpty())
+                    <div class="mb-3 flex gap-3 overflow-x-auto pb-2">
+                        @foreach($outfits as $outfit)
+                            <label class="shrink-0 cursor-pointer">
+                                <input type="radio" name="outfit_id" value="{{ $outfit->id }}" class="peer hidden">
+                                <div class="flex h-28 w-24 flex-col items-center justify-center rounded-lg border border-border bg-muted p-2 text-center peer-checked:border-foreground peer-checked:ring-1 peer-checked:ring-foreground">
+                                    @if($outfit->items->first())
+                                        <img src="{{ route('clothing.image', $outfit->items->first()) }}"
+                                             alt="{{ $outfit->name }}"
+                                             class="mb-1 h-12 w-12 object-contain">
+                                    @endif
+                                    <span class="font-display text-[11px] leading-tight italic">{{ $outfit->name }}</span>
                                 </div>
-                            @endif
+                            </label>
+                        @endforeach
+                    </div>
+                @endif
 
-                            <!-- Or Pick Individual Pieces from Closet -->
-                            <div class="flex gap-3 overflow-x-auto pb-2">
-                                @forelse($clothingItems as $item)
-                                    <label class="shrink-0 cursor-pointer">
-                                        <input type="checkbox" name="item_ids[]" value="{{ $item->id }}" class="peer hidden">
-                                        <div class="flex h-28 w-24 flex-col items-center justify-center rounded-lg border border-border bg-muted p-2 text-center peer-checked:border-foreground peer-checked:ring-1 peer-checked:ring-foreground">
-                                            <img src="{{ route('clothing.image', $item) }}"
-                                                 alt="{{ $item->name }}"
-                                                 class="mb-1 h-12 w-12 object-contain">
-                                            <span class="line-clamp-2 font-display text-[10px] leading-tight">{{ $item->name }}</span>
-                                        </div>
-                                    </label>
-                                @empty
-                                    <p class="text-xs opacity-70">
-                                        No items in your closet yet. <a href="{{ route('clothing.create') }}" class="underline">Add pieces first</a>.
-                                    </p>
-                                @endforelse
+                <!-- Or Pick Individual Pieces from Closet -->
+                <div class="flex gap-3 overflow-x-auto pb-2">
+                    @forelse($clothingItems as $item)
+                        <label class="shrink-0 cursor-pointer">
+                            <input type="checkbox" name="item_ids[]" value="{{ $item->id }}" class="peer hidden">
+                            <div class="flex h-28 w-24 flex-col items-center justify-center rounded-lg border border-border bg-muted p-2 text-center peer-checked:border-foreground peer-checked:ring-1 peer-checked:ring-foreground">
+                                <img src="{{ route('clothing.image', $item) }}"
+                                     alt="{{ $item->name }}"
+                                     class="mb-1 h-12 w-12 object-contain">
+                                <span class="line-clamp-2 font-display text-[10px] leading-tight">{{ $item->name }}</span>
                             </div>
-                        </div>
-
-                        <button type="submit"
-                                class="w-full rounded bg-foreground py-3.5 text-[11px] tracking-[0.2em] text-background uppercase transition hover:opacity-90">
-                            Plan It
-                        </button>
-                    </form>
+                        </label>
+                    @empty
+                        <p class="text-xs opacity-70">
+                            No items in your closet yet. <a href="{{ route('clothing.create') }}" class="underline">Add pieces first</a>.
+                        </p>
+                    @endforelse
                 </div>
-            </template>
+            </div>
+
+            <!-- Two-Option Worn / Not Worn Toggle -->
+            <div class="mb-5">
+                <label class="mb-2 block text-[9px] tracking-[0.2em] uppercase opacity-70">
+                    Status
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio"
+                               name="status"
+                               value="planned"
+                               x-model="selectedStatus"
+                               class="peer hidden">
+                        <div class="rounded border border-border py-2.5 text-center text-[10px] tracking-[0.15em] uppercase transition peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background">
+                            Not Worn (Plan)
+                        </div>
+                    </label>
+
+                    <label class="cursor-pointer">
+                        <input type="radio"
+                               name="status"
+                               value="logged"
+                               x-model="selectedStatus"
+                               class="peer hidden">
+                        <div class="rounded border border-border py-2.5 text-center text-[10px] tracking-[0.15em] uppercase transition peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background">
+                            Already Worn
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit"
+                    class="w-full rounded bg-foreground py-3.5 text-[11px] tracking-[0.2em] text-background uppercase transition hover:opacity-90"
+                    x-text="selectedStatus === 'logged' ? 'Log Outfit' : 'Plan It'">
+                Plan It
+            </button>
+        </form>
+    </div>
+</template>
         </div>
 
         <!-- Floating Bottom Navigation Pill (Matching Mockup) -->

@@ -20,6 +20,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('calendar', [CalendarController::class, 'index'])->name('calendar.index');
     Route::post('calendar', [CalendarController::class, 'store'])->name('calendar.store');
     Route::delete('calendar/{calendarEntry}', [CalendarController::class, 'destroy'])->name('calendar.destroy');
+    Route::patch('calendar/{calendarEntry}/toggle-status', [CalendarController::class, 'toggleStatus'])
+    ->name('calendar.toggle-status');
     Route::patch('closet/items/{clothingItem}', [ClothingItemController::class, 'update'])->name('clothing.update');
     Route::delete('closet/items/{clothingItem}', [ClothingItemController::class, 'destroy'])->name('clothing.destroy');
     Route::get('closet/items/{clothingItem}/image', [ClothingItemController::class, 'image'])->name('clothing.image');
