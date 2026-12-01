@@ -104,11 +104,15 @@
                     <a href="{{ route('calendar.index', ['month' => $currentDate->copy()->subMonth()->format('Y-m')]) }}"
                         aria-label="Previous month"
                         class="flex h-7 w-7 items-center justify-center rounded-full border border-border text-xs hover:bg-background">
-                        << /a>
-                            <a href="{{ route('calendar.index', ['month' => $currentDate->copy()->addMonth()->format('Y-m')]) }}"
-                                aria-label="Next month"
-                                class="flex h-7 w-7 items-center justify-center rounded-full border border-border text-xs hover:bg-background">></a>
-                </div>
+                     &lsaquo;
+                    </a>
+
+    <a href="{{ route('calendar.index', ['month' => $currentDate->copy()->addMonth()->format('Y-m')]) }}"
+        aria-label="Next month"
+        class="flex h-7 w-7 items-center justify-center rounded-full border border-border text-xs hover:bg-background">
+        &rsaquo;
+    </a>
+</div>
             </div>
 
             <!-- Weekday Headers -->
@@ -135,7 +139,7 @@
                             'ring-2 ring-foreground': selectedDate === '{{ $dateKey }}',
                             'bg-foreground text-background': {{ $isToday ? 'true' : 'false' }},
                             'bg-background': {{ $isToday ? 'false' : 'true' }},
-                            'opacity-40': {{ $inCurrentMonth ? 'false' : 'true' }}
+                            'opacity-80': {{ $inCurrentMonth ? 'false' : 'true' }}
                         }"
                         class="relative flex aspect-square flex-col items-start justify-between overflow-hidden rounded border border-border/50 p-1 transition">
                         <span class="text-[10px]">{{ $day->day }}</span>
