@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Illuminate\Validation\Rule;
 
 class CalendarController extends Controller
 {
@@ -70,12 +71,29 @@ class CalendarController extends Controller
             'hasGoogleConnected' => $hasGoogleConnected,
         ]);
     }
+    public function toggleStatus(Request $request, CalendarEntry $calendarEntry): RedirectResponse
+    {
+    abort_if($calendarEntry->user_id !== $request->user()->id, 403);
+
+    $newStatus = $calendarEntry->status === EntryStatus::Logged
+        ? EntryStatus::Planned
+        : EntryStatus::Logged;
+
+    $calendarEntry->update(['status' => $newStatus]);
+
+    $message = $newStatus === EntryStatus::Logged
+        ? 'Outfit marked as worn.'
+        : 'Outfit marked as not worn.';
+
+    return back()->with('status', $message);
+    }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'entry_date' => ['required', 'date'],
             'name' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', Rule::enum(EntryStatus::class)],
             'outfit_id' => ['nullable', 'exists:outfits,id'],
             'item_ids' => ['nullable', 'array'],
             'item_ids.*' => ['exists:clothing_items,id'],
@@ -118,7 +136,9 @@ class CalendarController extends Controller
         }
         $entry->items()->sync($syncData);
 
-        return back()->with('status', 'Outfit planned.');
+        return back()->with(
+            
+            'status', 'Outfit planned.');
     }
 
     public function destroy(Request $request, CalendarEntry $calendarEntry): RedirectResponse
