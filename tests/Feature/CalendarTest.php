@@ -6,8 +6,9 @@ use App\Models\CalendarEntry;
 use App\Models\ClothingItem;
 use App\Models\Outfit;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 test('guests are redirected from calendar routes', function () {
     $this->get(route('calendar.index'))->assertRedirect();
