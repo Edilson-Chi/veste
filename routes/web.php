@@ -42,6 +42,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         'generate',
     ])->name('suggestions.generate');
 
+    Route::patch('profile/outfits/{outfit}/favourite', [ProfileController::class, 'favourite'])->name('profile.favourite');
     Route::get('profile', [ProfileController::class, 'show'])
         ->name('profile.show');
 });

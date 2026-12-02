@@ -3,11 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ClothingCategory;
+use App\Models\Outfit;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class ProfileController extends Controller
 {
+    public function favourite(Request $request, Outfit $outfit): RedirectResponse
+    {
+        abort_unless($outfit->user_id === $request->user()->id, 403);
+        $outfit->update($request->validate(['is_favourite' => ['required', 'boolean']]));
+
+        return to_route('profile.show');
+    }
+
     public function show(Request $request): View
     {
         $user = $request->user();
@@ -62,6 +72,7 @@ class ProfileController extends Controller
             'piecesCount' => $piecesCount,
             'looksCount' => $looksCount,
             'pieces' => $pieces,
+            'outfits' => $user->outfits()->with('items')->orderByDesc('is_favourite')->latest('id')->paginate(12),
             'topColour' => $topColour,
             'topCategory' => $topCategory,
             'categories' => $categories,
