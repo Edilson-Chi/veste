@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Enums\ClothingCategory;
 use App\Models\ClothingItem;
-use Illuminate\Support\Facades\Storage;
+use App\Models\UserSettings;
 
 class OutfitSuggestionService
 {
@@ -67,9 +67,10 @@ class OutfitSuggestionService
             }
         }
 
+        $matchColours = UserSettings::where('user_id', $userId)->value('colour_matched_suggestions') ?? true;
         usort(
             $suggestions,
-            fn ($a, $b) => $b['score'] <=> $a['score']
+            fn ($a, $b) => ($matchColours ? $b['score'] <=> $a['score'] : 0)
                 ?: strcmp($a['key'], $b['key'])
         );
 
@@ -121,7 +122,7 @@ class OutfitSuggestionService
                 'category' => $item->category->value,
                 'colour' => $item->colour,
                 'image_url' => $item->image_path
-                    ? Storage::disk('public')->url($item->image_path)
+                    ? route('clothing.image', $item)
                     : null,
             ], $items),
 

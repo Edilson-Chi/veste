@@ -30,6 +30,9 @@ class ClothingItemController extends Controller
         $category = $filters['category'] ?? '';
 
         $query = $request->user()->clothingItems();
+        if ($request->user()->settings?->show_starter_pieces === false) {
+            $query->whereNull('starter_piece_id');
+        }
         $hasItems = $query->exists();
 
         foreach (preg_split('/\s+/', $search, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $term) {
