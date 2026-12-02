@@ -5,7 +5,6 @@ use App\Models\ClothingItem;
 use App\Models\User;
 use App\Services\OutfitSuggestionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -132,10 +131,7 @@ test('returns clothing image URLs and handles missing images', function () {
 
     expect($shirtItem)->not->toBeNull()
         ->and($shirtItem['image_url'])
-        ->toBe(
-            Storage::disk('public')
-                ->url('clothing/white-tshirt.png')
-        )
+        ->toBe(route('clothing.image', $shirt))
         ->and($jeansItem)->not->toBeNull()
         ->and($jeansItem['image_url'])->toBeNull();
 });
