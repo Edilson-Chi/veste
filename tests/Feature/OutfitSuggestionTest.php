@@ -157,3 +157,16 @@ test('suggestions rank outerwear for cool weather and skip the forecast when dis
     $this->getJson(route('suggestions.generate'))->assertOk()->assertJsonPath('forecast', null)->assertJsonPath('weather_enabled', false);
     Http::assertSentCount(2);
 });
+
+test('suggestions lead to an editable mirror outfit and handle pieces removed since generation', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get(route('suggestions.index'))->assertOk()->assertSee('Build your first combination');
+    $top = createSuggestionItem($user, 'Linen Shirt', 'tops', 'white');
+    $bottom = createSuggestionItem($user, 'Trousers', 'bottoms', 'black');
+    $url = route('mirror', ['suggestion' => "$top->id,$bottom->id"]);
+    $this->get(route('suggestions.index'))->assertOk()->assertSee('Linen Shirt')->assertSee($url)->assertSee('Try in Mirror');
+    $this->get($url)->assertOk()->assertViewHas('suggestion', [$top->id, $bottom->id]);
+    $this->actingAs(User::factory()->create())->get($url)->assertRedirect(route('suggestions.index'));
+    $bottom->delete();
+    $this->actingAs($user)->get($url)->assertRedirect(route('suggestions.index'));
+});

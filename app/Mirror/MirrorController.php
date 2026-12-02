@@ -28,7 +28,7 @@ class MirrorController extends Controller
     /** bg remover: where cut-outs are kept, on the app's private disk. */
     public const CUTOUT_FOLDER = 'mirror-cutouts';
 
-    public function show(Request $request): View
+    public function show(Request $request): View|RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -45,7 +45,19 @@ class MirrorController extends Controller
             ->values()
             ->map(fn (ClothingItem $item) => $this->present($item));
 
+        $suggestion = [];
+        if ($request->has('suggestion')) {
+            $ids = $request->query('suggestion');
+            if (is_string($ids) && preg_match('/^\d{1,19}(,\d{1,19}){1,5}$/D', $ids)) {
+                $suggestion = array_map('intval', explode(',', $ids));
+            }
+            if (! $suggestion || count($suggestion) !== $pieces->whereIn('id', $suggestion)->count()) {
+                return to_route('suggestions.index')->with('toast', ['type' => 'error', 'message' => 'Those pieces are no longer available together. Choose another suggestion.']);
+            }
+        }
+
         return view('mirror.show', [
+            'suggestion' => $suggestion,
             'pieces' => $pieces,
             'outfits' => OutfitController::savedFor($user),
             'categories' => array_map(fn (ClothingCategory $category) => [
