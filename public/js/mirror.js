@@ -29,7 +29,7 @@
     const round = (value) => Math.round(value * 1000) / 1000;
     const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 
-    function mirror({ pieces, categories, draftKey, outfits = [], urls = {}, csrf = '' }) {
+    function mirror({ pieces, categories, draftKey, suggestion = [], outfits = [], urls = {}, csrf = '' }) {
         return {
             closet: pieces,
             categories,
@@ -44,7 +44,20 @@
             notice: null,
 
             init() {
-                this.restoreDraft();
+                if (!this.restoreDraft() && suggestion.length) {
+                    const columns = 2;
+                    const rows = Math.ceil(suggestion.length / columns);
+                    this.load({
+                        items: suggestion.map((id, i) => ({
+                            clothing_id: id,
+                            x: 5 + (i % columns) * 50,
+                            y: 5 + Math.floor(i / columns) * (90 / rows),
+                            width: 40,
+                            height: Math.min(80, 85 / rows),
+                            z_index: i,
+                        })),
+                    });
+                }
                 this.$watch('placed', () => this.storeDraft(), { deep: true });
                 this.$watch('name', () => this.storeDraft());
             },
@@ -432,7 +445,7 @@
 
             restoreDraft() {
                 try {
-                    this.load(JSON.parse(root.localStorage.getItem(draftKey) ?? 'null'));
+                    return this.load(JSON.parse(root.localStorage.getItem(draftKey) ?? 'null'));
                 } catch {
                     // A broken draft is ignored rather than breaking the page.
                 }
