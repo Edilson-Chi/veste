@@ -57,3 +57,16 @@ test('correct password must be provided to update password', function () {
         ->assertSessionHasErrors('current_password')
         ->assertRedirect(route('security.edit'));
 });
+
+test('only the new password works after changing it and signing out', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->put(route('user-password.update'), [
+        'current_password' => 'password',
+        'password' => 'New-Passw0rd!',
+        'password_confirmation' => 'New-Passw0rd!',
+    ])->assertSessionHasNoErrors();
+    $this->post(route('logout'));
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])->assertSessionHasErrors('email');
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'New-Passw0rd!'])->assertRedirect('/closet');
+    $this->assertAuthenticatedAs($user);
+});
