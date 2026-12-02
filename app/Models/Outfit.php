@@ -31,11 +31,13 @@ class Outfit extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<CalendarEntry, $this> */
     public function calendarEntries(): HasMany
     {
         return $this->hasMany(CalendarEntry::class);
@@ -44,9 +46,15 @@ class Outfit extends Model
     /**
      * Most recent calendar entry for this outfit.
      */
+    /**
+     * Most recent calendar entry for this outfit.
+     *
+     * @return HasOne<CalendarEntry, $this>
+     */
     public function latestCalendarEntry(): HasOne
     {
-        return $this->hasOne(CalendarEntry::class)->latestOfMany('entry_date');
+        return $this->hasOne(CalendarEntry::class)
+            ->latestOfMany('entry_date');
     }
 
     /**
@@ -65,6 +73,7 @@ class Outfit extends Model
             ->exists();
     }
 
+    /** @return BelongsToMany<ClothingItem, $this> */
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(ClothingItem::class, 'outfit_items')

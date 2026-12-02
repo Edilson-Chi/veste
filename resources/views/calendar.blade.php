@@ -237,22 +237,6 @@
                                 class="w-full border-b border-border bg-transparent py-2 font-display text-sm focus:border-foreground focus:outline-none">
                         </div>
 
-        <form action="{{ route('calendar.store') }}" method="POST">
-            @csrf
-            <input type="hidden" name="entry_date" :value="selectedDate">
-
-            <div class="mb-4">
-                <label for="event_name" class="mb-1 block text-[9px] tracking-[0.2em] uppercase opacity-70">
-                    Name
-                </label>
-                <input id="event_name"
-                       type="text"
-                       name="name"
-                       x-model="draftEventName"
-                       placeholder="Interview, brunch, date night"
-                       class="w-full border-b border-border bg-transparent py-2 font-display text-sm focus:border-foreground focus:outline-none">
-            </div>
-
                             <!-- Saved Mirror Outfits -->
                             @if ($outfits->isNotEmpty())
                                 <div class="mb-3 flex gap-3 overflow-x-auto pb-2">
@@ -296,30 +280,12 @@
                                     </p>
                                 @endforelse
                             </div>
-                        </label>
-                    @empty
-                        <p class="text-xs opacity-70">
-                            No items in your closet yet. <a href="{{ route('clothing.create') }}" class="underline">Add pieces first</a>.
-                        </p>
-                    @endforelse
-                </div>
-            </div>
-
-                        <button type="submit"
-                            class="w-full rounded bg-foreground py-3.5 text-[11px] tracking-[0.2em] text-background uppercase transition hover:opacity-90">
-                            Plan It
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <button type="submit"
-                    class="w-full rounded bg-foreground py-3.5 text-[11px] tracking-[0.2em] text-background uppercase transition hover:opacity-90"
-                    x-text="selectedStatus === 'logged' ? 'Log Outfit' : 'Plan It'">
-                Plan It
-            </button>
-        </form>
-    </div>
+          <button type="submit"
+            class="w-full rounded bg-foreground py-3.5 text-[11px] tracking-[0.2em] text-background uppercase transition hover:opacity-90">
+            Plan It
+        </button>
+    </form>
+</div>
 </template>
         </div>
 

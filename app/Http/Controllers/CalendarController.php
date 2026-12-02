@@ -10,8 +10,8 @@ use App\Models\Outfit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\View\View;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class CalendarController extends Controller
 {
@@ -54,10 +54,10 @@ class CalendarController extends Controller
 
         // Any synced Google Calendar events in this month
         $events = Event::where('user_id', $user->id)
-            ->whereYear('start_at', $currentDate->year)
-            ->whereMonth('start_at', $currentDate->month)
+            ->whereYear('starts_at', $currentDate->year)
+            ->whereMonth('starts_at', $currentDate->month)
             ->get()
-            ->groupBy(fn (Event $event) => $event->start_at->format('Y-m-d'));
+            ->groupBy(fn (Event $event) => $event->starts_at->format('Y-m-d'));
 
         $hasGoogleConnected = $user->googleAccount()->exists();
 
@@ -71,21 +71,22 @@ class CalendarController extends Controller
             'hasGoogleConnected' => $hasGoogleConnected,
         ]);
     }
+
     public function toggleStatus(Request $request, CalendarEntry $calendarEntry): RedirectResponse
     {
-    abort_if($calendarEntry->user_id !== $request->user()->id, 403);
+        abort_if($calendarEntry->user_id !== $request->user()->id, 403);
 
-    $newStatus = $calendarEntry->status === EntryStatus::Logged
-        ? EntryStatus::Planned
-        : EntryStatus::Logged;
+        $newStatus = $calendarEntry->status === EntryStatus::Logged
+            ? EntryStatus::Planned
+            : EntryStatus::Logged;
 
-    $calendarEntry->update(['status' => $newStatus]);
+        $calendarEntry->update(['status' => $newStatus]);
 
-    $message = $newStatus === EntryStatus::Logged
-        ? 'Outfit marked as worn.'
-        : 'Outfit marked as not worn.';
+        $message = $newStatus === EntryStatus::Logged
+            ? 'Outfit marked as worn.'
+            : 'Outfit marked as not worn.';
 
-    return back()->with('status', $message);
+        return back()->with('status', $message);
     }
 
     public function store(Request $request): RedirectResponse
@@ -106,7 +107,8 @@ class CalendarController extends Controller
         if (! empty($validated['outfit_id'])) {
             $outfit = Outfit::with('items')
                 ->where('user_id', $user->id)
-                ->findOrFail($validated['outfit_id']);
+                ->whereKey($validated['outfit_id'])
+                ->firstOrFail();
             $itemIds = $outfit->items->pluck('id')->all();
         } elseif (! empty($validated['item_ids'])) {
             $itemIds = ClothingItem::where('user_id', $user->id)
@@ -125,7 +127,9 @@ class CalendarController extends Controller
             [
                 'outfit_id' => $validated['outfit_id'] ?? null,
                 'name' => $validated['name'] ?: 'Planned Outfit',
-                'status' => EntryStatus::Planned,
+                'status' => EntryStatus::from(
+                    $validated['status'] ?? EntryStatus::Planned->value
+                ),
             ]
         );
 
@@ -137,8 +141,11 @@ class CalendarController extends Controller
         $entry->items()->sync($syncData);
 
         return back()->with(
-            
-            'status', 'Outfit planned.');
+            'status',
+            $entry->status === EntryStatus::Logged
+            ? 'Outfit logged.'
+            : 'Outfit planned.'
+        );
     }
 
     public function destroy(Request $request, CalendarEntry $calendarEntry): RedirectResponse
