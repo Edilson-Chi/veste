@@ -34,6 +34,9 @@ class ClothingItemController extends Controller
             $query->whereNull('starter_piece_id');
         }
         $hasItems = $query->exists();
+        if ($request->boolean('favourites')) {
+            $query->where('is_favourite', true);
+        }
 
         foreach (preg_split('/\s+/', $search, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $term) {
             $query->where(function ($query) use ($term) {
@@ -132,6 +135,14 @@ class ClothingItemController extends Controller
         ]);
 
         return response()->json(['redirect' => route('closet')]);
+    }
+
+    public function favourite(Request $request, ClothingItem $clothingItem): RedirectResponse
+    {
+        Gate::authorize('update', $clothingItem);
+        $clothingItem->update($request->validate(['is_favourite' => ['required', 'boolean']]));
+
+        return back();
     }
 
     public function destroy(ClothingItem $clothingItem): RedirectResponse

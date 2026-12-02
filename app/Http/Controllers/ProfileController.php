@@ -15,7 +15,7 @@ class ProfileController extends Controller
         abort_unless($outfit->user_id === $request->user()->id, 403);
         $outfit->update($request->validate(['is_favourite' => ['required', 'boolean']]));
 
-        return to_route('profile.show');
+        return to_route('profile.show', $request->boolean('favourites') ? ['favourites' => 1] : []);
     }
 
     public function show(Request $request): View
@@ -72,7 +72,8 @@ class ProfileController extends Controller
             'piecesCount' => $piecesCount,
             'looksCount' => $looksCount,
             'pieces' => $pieces,
-            'outfits' => $user->outfits()->with('items')->orderByDesc('is_favourite')->latest('id')->paginate(12),
+            'outfits' => $user->outfits()->when($request->boolean('favourites'), fn ($query) => $query->where('is_favourite', true))
+                ->with('items')->orderByDesc('is_favourite')->latest('id')->paginate(12)->withQueryString(),
             'topColour' => $topColour,
             'topCategory' => $topCategory,
             'categories' => $categories,

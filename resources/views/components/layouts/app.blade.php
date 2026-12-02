@@ -8,9 +8,10 @@
                 <a href="{{ route('closet') }}"
                     class="rounded-sm font-display text-2xl font-medium tracking-[0.12em] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">VESTE</a>
 
-                <nav aria-label="Main" class="flex flex-1 items-center gap-1">
+                <nav aria-label="Main" class="flex flex-1 flex-wrap items-center gap-1">
                     <x-nav-link :href="route('closet')" :active="request()->routeIs('closet')">Closet</x-nav-link>
                     <x-nav-link :href="route('clothing.create')" :active="request()->routeIs('clothing.create')">Add</x-nav-link>
+                    <x-nav-link :href="route('suggestions.index')" :active="request()->routeIs('suggestions.*')">Suggestions</x-nav-link>
                     <x-nav-link :href="route('mirror')" :active="request()->routeIs('mirror')">Mirror</x-nav-link>
                     <x-nav-link :href="route('profile.show')" :active="request()->routeIs('profile.show')">
                         Profile

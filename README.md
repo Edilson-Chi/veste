@@ -71,6 +71,6 @@ separate image-removal service, set `MIRROR_REMBG_URL` to its private address.
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google Calendar
 connections. Register the HTTPS application URL followed by
 `/settings/google-calendar/callback` as the web client's redirect URI.
-Set `OPENWEATHER_API_KEY` for city forecasts. A user chooses their city in
+City lookup and daily forecasts use Open-Meteo. A user chooses their city in
 profile settings. After release, open the login page and verify its built CSS
 and JavaScript load, then sign in and open Closet and Calendar.

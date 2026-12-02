@@ -77,14 +77,14 @@ test('correct password must be provided to delete account', function () {
 
     $response = $this
         ->actingAs($user)
-        ->from(route('profile.edit'))
+        ->from(route('security.edit'))
         ->delete(route('profile.destroy'), [
             'password' => 'wrong-password',
         ]);
 
     $response
-        ->assertSessionHasErrors('password')
-        ->assertRedirect(route('profile.edit'));
+        ->assertSessionHasErrorsIn('accountDeletion', 'password')
+        ->assertRedirect(route('security.edit'));
 
     expect($user->fresh())->not->toBeNull();
 });

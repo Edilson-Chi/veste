@@ -5,7 +5,18 @@
             {{ trans_choice(':count piece|:count pieces', $items->count()) }}</p>
     </div>
 
-    <form method="GET" action="{{ route('closet') }}" class="mx-auto mt-10 flex max-w-2xl items-center gap-4"
+    @php
+        $onlyFavourites = request()->boolean('favourites');
+        $filters = array_filter(['search' => $search, 'category' => $categoryFilter], fn ($value) => $value !== '');
+    @endphp
+    <nav aria-label="Closet collections" class="mx-auto mt-8 flex w-fit gap-6 border-b border-border">
+        <a href="{{ route('closet', $filters) }}" @if (!$onlyFavourites) aria-current="page" @endif
+            class="border-b-2 border-transparent px-1 py-2 aria-[current=page]:border-foreground aria-[current=page]:font-semibold">All pieces</a>
+        <a href="{{ route('closet', $filters + ['favourites' => 1]) }}" @if ($onlyFavourites) aria-current="page" @endif
+            class="border-b-2 border-transparent px-1 py-2 aria-[current=page]:border-foreground aria-[current=page]:font-semibold"><span aria-hidden="true">♡</span> Favourites</a>
+    </nav>
+
+    <form method="GET" action="{{ route('closet') }}" class="mx-auto mt-4 flex max-w-2xl items-center gap-4"
         role="search" aria-label="Search your closet">
         <div class="flex min-w-0 flex-1 items-center border-b border-input focus-within:border-foreground">
             <label for="search" class="sr-only">Find pieces by name, type or colour</label>
@@ -24,7 +35,7 @@
             <label for="category" class="sr-only">Category</label>
             <select id="category" name="category" onchange="this.form.requestSubmit()"
                 class="h-12 w-32 appearance-none border-0 bg-transparent pr-6 pl-1 font-body text-base outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <option value="">All pieces</option>
+                <option value="">All categories</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->value }}" @selected($categoryFilter === $category->value)>{{ ucfirst($category->value) }}
                     </option>
@@ -39,7 +50,7 @@
         </div>
         <div class="flex size-8 shrink-0 items-center justify-center">
             @if ($search !== '' || $categoryFilter !== '')
-                <a href="{{ route('closet') }}" aria-label="Clear search and filters" title="Clear search and filters"
+                <a href="{{ route('closet', $onlyFavourites ? ['favourites' => 1] : []) }}" aria-label="Clear search and filters" title="Clear search and filters"
                     class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                     <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.5" stroke-linecap="round">
@@ -48,6 +59,9 @@
                 </a>
             @endif
         </div>
+        @if ($onlyFavourites)
+            <input type="hidden" name="favourites" value="1">
+        @endif
     </form>
 
     @if (!$hasItems)
@@ -81,6 +95,12 @@
                             class="font-body text-lg text-left hover:underline">{{ $item->name }}</button>
                         <p class="font-label text-xs tracking-[0.2em] text-muted-foreground uppercase">
                             {{ $item->colour }} · {{ $item->category->value }}</p>
+                        <form method="POST" action="{{ route('clothing.favourite', $item) }}">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="is_favourite" value="{{ $item->is_favourite ? 0 : 1 }}">
+                            <button class="py-2 text-sm underline" aria-pressed="{{ $item->is_favourite ? 'true' : 'false' }}">{{ $item->is_favourite ? '★ Remove favourite' : '☆ Mark favourite' }}</button>
+                        </form>
                         <form method="POST" action="{{ route('clothing.destroy', $item) }}"
                             class="absolute right-2 bottom-2"
                             onsubmit="return window.confirm('Delete this piece from your closet? This cannot be undone.');">

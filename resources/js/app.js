@@ -1,6 +1,42 @@
 import Alpine from "alpinejs";
 import { passwordRules } from "./password-rules";
 
+Alpine.data("cityPicker", () => ({
+    matches: [],
+    message: "",
+    timer: null,
+    search() {
+        clearTimeout(this.timer);
+        this.matches = [];
+        this.message = "";
+        this.$refs.latitude.value = "";
+        this.$refs.longitude.value = "";
+        const query = this.$refs.query.value.trim();
+        if (query.length < 2) return;
+        this.timer = setTimeout(async () => {
+            try {
+                const url = new URL(this.$root.dataset.endpoint);
+                url.searchParams.set("q", query);
+                const response = await fetch(url, { headers: { Accept: "application/json" } });
+                if (!response.ok) throw new Error();
+                const matches = await response.json();
+                if (query !== this.$refs.query.value.trim()) return;
+                this.matches = matches;
+                this.message = matches.length ? "" : "No matches. Try a nearby city.";
+            } catch {
+                if (query === this.$refs.query.value.trim()) this.message = "City search is unavailable. Try again.";
+            }
+        }, 300);
+    },
+    select(city) {
+        this.$refs.query.value = city.label;
+        this.$refs.latitude.value = city.latitude;
+        this.$refs.longitude.value = city.longitude;
+        this.matches = [];
+        this.message = "Save your profile to use this city.";
+    },
+}));
+
 Alpine.data("clothingEditor", () => ({
     busy: false,
     errors: {},

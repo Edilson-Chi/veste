@@ -122,7 +122,11 @@
         </section>
 
         <section class="space-y-4">
-            <h2 class="font-display text-3xl">My outfits</h2>
+            <h2 id="outfits" class="font-display text-3xl">My outfits</h2>
+            <nav class="flex gap-4" aria-label="Outfit filters">
+                <a class="{{ request()->boolean('favourites') ? 'underline' : 'font-bold' }}" href="{{ route('profile.show') }}#outfits">All outfits</a>
+                <a class="{{ request()->boolean('favourites') ? 'font-bold' : 'underline' }}" href="{{ route('profile.show', ['favourites' => 1]) }}#outfits">Favourite outfits only</a>
+            </nav>
             @forelse ($outfits as $outfit)
                 <article class="rounded-md border border-border p-4">
                     <details>
@@ -135,7 +139,7 @@
                             @endforelse
                         </ul>
                     </details>
-                    <form method="POST" action="{{ route('profile.favourite', $outfit) }}" class="mt-2">
+                    <form method="POST" action="{{ route('profile.favourite', ['outfit' => $outfit, 'favourites' => (int) request()->boolean('favourites')]) }}" class="mt-2">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="is_favourite" value="{{ $outfit->is_favourite ? 0 : 1 }}">
@@ -143,7 +147,11 @@
                     </form>
                 </article>
             @empty
-                <a class="underline" href="{{ route('mirror') }}">Create your first outfit in Mirror</a>
+                @if (request()->boolean('favourites'))
+                    <p>No favourite outfits yet. Mark an outfit under All outfits to see it here.</p>
+                @else
+                    <a class="underline" href="{{ route('mirror') }}">Create your first outfit in Mirror</a>
+                @endif
             @endforelse
             {{ $outfits->links() }}
         </section>

@@ -62,8 +62,11 @@ class CalendarController extends Controller
 
         $hasGoogleConnected = $user->googleAccount()->exists();
 
+        $forecast = $weather->forecast($user);
+
         return view('calendar', [
-            'forecast' => $weather->forecast($user->location_label),
+            'forecast' => array_map(fn ($day) => $day['summary'], $forecast),
+            'forecastToday' => array_key_first($forecast) ?? now()->toDateString(),
             'currentDate' => $currentDate,
             'entries' => $entries,
             'recentLogs' => $recentLogs,

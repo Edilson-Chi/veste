@@ -17,6 +17,8 @@
 --}}
 @props([
     'name',
+    'fieldId' => null,
+    'errorBag' => 'default',
     'label',
     'type' => 'text',
     'password' => false,
@@ -28,13 +30,14 @@
 ])
 
 @php
-    $error = $errors->first($name);
-    $messageId = $error ? "{$name}-error" : ($hint ? "{$name}-hint" : null);
+    $fieldId ??= $name;
+    $error = $errors->getBag($errorBag)->first($name);
+    $messageId = $error ? "{$fieldId}-error" : ($hint ? "{$fieldId}-hint" : null);
     $describedby = trim(implode(' ', array_filter([$messageId, $describedBy]))) ?: null;
 @endphp
 
 <div class="grid gap-1.5" @if ($password) x-data="{ visible: false }" @endif>
-    <label for="{{ $name }}"
+    <label for="{{ $fieldId }}"
         class="font-label text-xs font-bold tracking-[0.2em] uppercase">{{ $label }}</label>
 
     <div class="relative flex items-center">
@@ -44,11 +47,11 @@
         @endif
 
         @if ($multiline)
-            <textarea id="{{ $name }}" name="{{ $name }}" @if ($error) aria-invalid="true" @endif
+            <textarea id="{{ $fieldId }}" name="{{ $name }}" @if ($error) aria-invalid="true" @endif
                 @if ($describedby) aria-describedby="{{ $describedby }}" @endif
                 {{ $attributes->class('w-full resize-y rounded-md border border-input bg-transparent p-3 font-body text-lg') }}>{{ old($name, $value) }}</textarea>
         @else
-            <input id="{{ $name }}" name="{{ $name }}"
+            <input id="{{ $fieldId }}" name="{{ $name }}"
                 @if ($password) type="password" x-bind:type="visible ? 'text' : 'password'"
             @else type="{{ $type }}" value="{{ old($name, $value) }}" @endif
                 @if ($error) aria-invalid="true" @endif
@@ -74,9 +77,9 @@
     </div>
 
     @if ($error)
-        <p id="{{ $name }}-error" role="alert" class="font-body text-base text-destructive">
+        <p id="{{ $fieldId }}-error" role="alert" class="font-body text-base text-destructive">
             {{ $error }}</p>
     @elseif ($hint)
-        <p id="{{ $name }}-hint" class="font-body text-base text-muted-foreground">{{ $hint }}</p>
+        <p id="{{ $fieldId }}-hint" class="font-body text-base text-muted-foreground">{{ $hint }}</p>
     @endif
 </div>
