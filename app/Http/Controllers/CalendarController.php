@@ -7,6 +7,7 @@ use App\Models\CalendarEntry;
 use App\Models\ClothingItem;
 use App\Models\Event;
 use App\Models\Outfit;
+use App\Services\CalendarWeather;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -15,13 +16,13 @@ use Illuminate\View\View;
 
 class CalendarController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, CalendarWeather $weather): View
     {
         $user = $request->user();
         $monthParam = $request->query('month', now()->format('Y-m'));
 
         try {
-            $currentDate = Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth();
+            $currentDate = Carbon::createFromFormat('!Y-m', $monthParam)->startOfMonth();
         } catch (\Throwable) {
             $currentDate = now()->startOfMonth();
         }
@@ -62,6 +63,7 @@ class CalendarController extends Controller
         $hasGoogleConnected = $user->googleAccount()->exists();
 
         return view('calendar', [
+            'forecast' => $weather->forecast($user->location_label),
             'currentDate' => $currentDate,
             'entries' => $entries,
             'recentLogs' => $recentLogs,
@@ -126,7 +128,7 @@ class CalendarController extends Controller
             ],
             [
                 'outfit_id' => $validated['outfit_id'] ?? null,
-                'name' => $validated['name'] ?: 'Planned Outfit',
+                'name' => ($validated['name'] ?? null) ?: 'Planned Outfit',
                 'status' => EntryStatus::from(
                     $validated['status'] ?? EntryStatus::Planned->value
                 ),
