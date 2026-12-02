@@ -10,7 +10,7 @@
     <div class="flex flex-col items-center gap-3 text-center">
         <h1 class="font-display text-5xl font-medium">Mirror</h1>
         <p class="font-label text-xs tracking-[0.2em] text-muted-foreground uppercase">Build an outfit</p>
-        <a class="underline" href="{{ route('suggestions.index') }}">Style me</a>
+        <x-mirror-navigation />
     </div>
 
     @if ($pieces->isEmpty())

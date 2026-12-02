@@ -32,7 +32,7 @@
 @endphp
 
 <x-layouts.app title="Calendar">
-    <div x-data="vesteCalendar({{ $entriesJson->toJson() }}, {{ $eventsJson->toJson() }}, {{ Js::from($forecast) }}, '{{ $forecastToday }}')" class="mx-auto max-w-lg pb-24">
+    <div x-data="vesteCalendar({{ $entriesJson->toJson() }}, {{ $eventsJson->toJson() }}, {{ Js::from($forecast) }}, '{{ $forecastToday }}')" class="mx-auto max-w-lg">
 
         <!-- Header & Weather Card -->
         <div class="mb-6 flex items-start justify-between">
@@ -52,6 +52,8 @@
                 <div class="mt-1 text-[8px] tracking-widest uppercase opacity-65">Today</div>
             </div>
         </div>
+
+        <div class="mb-6"><x-mirror-navigation /></div>
 
         <!-- Connect Google Calendar Banner -->
         <div class="mb-6">
@@ -292,45 +294,6 @@
 </template>
         </div>
 
-        <!-- Floating Bottom Navigation Pill (Matching Mockup) -->
-        <nav aria-label="Bottom navigation"
-            class="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full bg-foreground px-3 py-2 text-background shadow-lg">
-            <a href="{{ route('closet') }}" class="p-2.5 opacity-80 hover:opacity-100" title="Closet">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M12 6a2 2 0 10-2-2c0 1.1.9 2 2 2zm0 0v2m0 0l-8 5.5A1 1 0 004.5 15h15a1 1 0 00.5-1.5L12 8z" />
-                </svg>
-            </a>
-
-            <a href="{{ route('mirror') }}" class="p-2.5 opacity-80 hover:opacity-100" title="Mirror">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <ellipse cx="12" cy="10" rx="5" ry="7" />
-                    <path d="M9 21h6M12 17v4" />
-                </svg>
-            </a>
-
-            <a href="{{ route('clothing.create') }}"
-                class="flex h-10 w-10 items-center justify-center rounded-full bg-background text-lg font-medium text-foreground shadow-xs"
-                title="Add item">
-                +
-            </a>
-
-            <a href="{{ route('calendar.index') }}"
-                class="flex items-center gap-2 rounded-full bg-background px-4 py-2 text-[10px] font-medium tracking-widest text-foreground uppercase">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                    <path d="M16 2v4M8 2v4M3 10h18" />
-                </svg>
-                Calendar
-            </a>
-
-            <a href="{{ route('profile.show') }}" class="p-2.5 opacity-80 hover:opacity-100" title="Profile">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-                </svg>
-            </a>
-        </nav>
     </div>
 
     <script>

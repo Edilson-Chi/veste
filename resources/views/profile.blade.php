@@ -2,9 +2,9 @@
     <div class="space-y-10">
 
         {{-- Profile heading --}}
-        <section class="space-y-3 flex justify-center">
+        <section class="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             {{-- This part is for the profile picture, Looks and Pieces --}}
-            <div class="flex items-center mr-5 md:mr-6 lg:mr-8">
+            <div class="flex items-center sm:mr-5 md:mr-6 lg:mr-8">
                 {{-- Initials avatar --}}
                 @php
                     $initials = collect(explode(' ', trim($user->name)))
@@ -20,7 +20,7 @@
                 </div>
             </div>
 
-            <div class="w-auto lg:w-120">
+            <div class="w-full min-w-0 max-w-md break-words sm:w-auto lg:w-120">
                 {{-- This is the @username displayed --}}
                 <div>
                     <p class="mt-2 font-label text-xs uppercase tracking-[0.2em] text-muted-foreground">
@@ -31,7 +31,7 @@
                 <div class="flex">
                     <h2 class="font-display text-2xl lg:text-3xl">{{ $user->name }}</h2>
 
-                    <div class="ml-3.5 mr-6">
+                    <div class="mx-3 shrink-0">
                         <a href="{{ route('profile.edit') }}" class="inline-flex mt-1.5 items-center justify-center">
                             <span class="material-symbols-outlined">
                                 Edit

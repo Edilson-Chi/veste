@@ -1,6 +1,7 @@
 <x-layouts.app title="Outfit Suggestions">
     <header class="mx-auto max-w-3xl space-y-3 text-center">
         <h1 class="font-display text-5xl font-medium">Outfit suggestions</h1>
+        <x-mirror-navigation />
         @if ($forecast)
             <p>{{ $forecast }} <a class="text-sm underline" href="https://open-meteo.com/">Open-Meteo</a></p>
         @elseif ($weather_enabled && auth()->user()->location_label)
