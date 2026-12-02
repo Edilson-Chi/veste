@@ -61,7 +61,7 @@ class OutfitController extends Controller
     /**
      * The user's saved outfits, newest first, in the shared format plus an id.
      *
-     * @return list<array{id: int, name: string, items: list<array{clothing_id: int, x: float, y: float, width: float, height: float, z_index: int}>}>
+     * @return list<array{id: int, name: string, is_worn: bool, items: list<array{clothing_id: int, x: float, y: float, width: float, height: float, z_index: int}>}>
      */
     public static function savedFor(User $user): array
     {
@@ -71,7 +71,7 @@ class OutfitController extends Controller
     }
 
     /**
-     * @return array{id: int, name: string, items: list<array{clothing_id: int, x: float, y: float, width: float, height: float, z_index: int}>}
+     * @return array{id: int, name: string, is_worn: bool, items: list<array{clothing_id: int, x: float, y: float, width: float, height: float, z_index: int}>}
      */
     public static function present(Outfit $outfit): array
     {
@@ -91,7 +91,12 @@ class OutfitController extends Controller
             ])
             ->all();
 
-        return ['id' => $outfit->id, 'name' => $outfit->name, 'items' => array_values($rows)];
+        return [
+            'id' => $outfit->id,
+            'name' => $outfit->name,
+            'is_worn' => $outfit->isWorn(),
+            'items' => array_values($rows),
+        ];
     }
 
     /**
