@@ -13,7 +13,7 @@ Route::middleware('auth')->prefix('settings')->group(function () {
     Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
 
     Route::middleware('verified')->group(function () {
-        Route::delete('profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+        Route::delete('profile', [ProfileController::class, 'destroy'])->middleware('throttle:6,1')->name('profile.destroy');
 
         Route::view('security', 'settings.security')
             ->middleware('password.confirm')->name('security.edit');

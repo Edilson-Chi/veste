@@ -1,5 +1,6 @@
 <?php
 
+use App\Mirror\MirrorController;
 use App\Models\CalendarEntry;
 use App\Models\ClothingItem;
 use App\Models\Event;
@@ -10,9 +11,11 @@ use App\Models\User;
 use App\Models\UserSettings;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 test('deleting an account removes the closet, outfits, calendar and integrations but keeps the shared starter catalogue', function () {
-    $user = User::factory()->create();
+    Storage::fake();
+    $user = User::factory()->create(['avatar_path' => 'avatars/test.png']);
     $starter = StarterPiece::factory()->create();
 
     $top = ClothingItem::factory()->for($user)->create();
@@ -20,6 +23,11 @@ test('deleting an account removes the closet, outfits, calendar and integrations
         'starter_piece_id' => $starter->id,
         'image_path' => null,
     ]);
+
+    $privateFiles = [$top->image_path, MirrorController::cutoutPath($top), $user->avatar_path];
+    foreach ([...$privateFiles, $starter->image_path] as $path) {
+        Storage::put($path, 'test');
+    }
 
     $outfit = Outfit::factory()->for($user)->create();
     $outfit->items()->attach($top->id, ['x' => 10, 'y' => 5, 'width' => 40, 'height' => 40, 'z_index' => 1]);
@@ -35,6 +43,8 @@ test('deleting an account removes the closet, outfits, calendar and integrations
         ->delete(route('profile.destroy'), ['password' => 'password'])
         ->assertSessionHasNoErrors();
 
+    Storage::assertMissing($privateFiles);
+    Storage::assertExists($starter->image_path);
     expect(User::count())->toBe(0)
         ->and(UserSettings::count())->toBe(0)
         ->and(ClothingItem::count())->toBe(0)
