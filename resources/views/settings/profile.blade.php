@@ -11,6 +11,9 @@
         <x-field name='bio' label='Bio' :multiline="true" rows="4" :value="auth()->user()->bio" maxlength="150"
             hint="Up to 150 characters." />
 
+        <x-field name="location_label" label="Forecast city" :value="auth()->user()->location_label"
+            hint="Optional. Enter a city and country code, such as Vancouver,CA, to get OpenWeather forecasts." />
+
         <x-field name="email" label="Email" type="email" autocomplete="username" autocapitalize="none"
             spellcheck="false" :value="auth()->user()->email" />
 

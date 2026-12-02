@@ -32,7 +32,7 @@
 @endphp
 
 <x-layouts.app title="Calendar">
-    <div x-data="vesteCalendar({{ $entriesJson->toJson() }}, {{ $eventsJson->toJson() }}, '{{ now()->format('Y-m-d') }}')" class="mx-auto max-w-lg pb-24">
+    <div x-data="vesteCalendar({{ $entriesJson->toJson() }}, {{ $eventsJson->toJson() }}, {{ Js::from($forecast) }}, '{{ now()->format('Y-m-d') }}')" class="mx-auto max-w-lg pb-24">
 
         <!-- Header & Weather Card -->
         <div class="mb-6 flex items-start justify-between">
@@ -45,7 +45,10 @@
             </div>
 
             <div class="rounded-lg border border-border bg-muted px-3.5 py-2 text-right shadow-xs">
-                <div class="text-lg leading-none font-semibold">9°</div>
+                <div class="text-sm font-semibold">{{ $forecast[now()->toDateString()] ?? 'Forecast not available yet' }}</div>
+                @if (!auth()->user()->location_label)
+                    <a class="text-xs underline" href="{{ route('profile.edit') }}">Set forecast city</a>
+                @endif
                 <div class="mt-1 text-[8px] tracking-widest uppercase opacity-65">Today</div>
             </div>
         </div>
@@ -160,7 +163,7 @@
             <div class="mb-3 flex items-center gap-3">
                 <span class="rounded bg-foreground px-2.5 py-1 text-[10px] tracking-widest text-background uppercase"
                     x-text="formatBadge(selectedDate)"></span>
-                <span class="text-xs opacity-70">9°C, cloudy</span>
+                <span class="text-xs opacity-70" x-text="forecast[selectedDate] ?? 'Forecast not available yet'"></span>
             </div>
 
             <!-- STATE A: Selected Date Has an Entry (Left Mockup Screen) -->
@@ -331,10 +334,11 @@
     </div>
 
     <script>
-        function vesteCalendar(entries, events, today) {
+        function vesteCalendar(entries, events, forecast, today) {
             return {
                 entries,
                 events,
+                forecast,
                 selectedDate: today,
                 showEventInput: false,
                 draftEventName: '',
