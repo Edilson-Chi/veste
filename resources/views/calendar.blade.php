@@ -56,10 +56,10 @@
                 <div
                     class="flex items-center justify-between rounded-md border border-border bg-muted px-4 py-3 text-xs">
                     <span class="tracking-[0.15em] uppercase">Google Calendar Connected</span>
-                    <span class="opacity-60">Synced</span>
+                    <a class="underline" href="{{ route('google.edit') }}">Manage</a>
                 </div>
             @else
-                <a href="{{ route('profile.show') }}"
+                <a href="{{ route('google.edit') }}"
                     class="flex items-center gap-3 rounded-md border border-border px-4 py-3 transition hover:bg-muted">
                     <span
                         class="flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background">G</span>
