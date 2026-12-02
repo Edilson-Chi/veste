@@ -99,7 +99,15 @@
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="is_favourite" value="{{ $item->is_favourite ? 0 : 1 }}">
-                            <button class="py-2 text-sm underline" aria-pressed="{{ $item->is_favourite ? 'true' : 'false' }}">{{ $item->is_favourite ? '★ Remove favourite' : '☆ Mark favourite' }}</button>
+                            <button type="submit" aria-label="Favourite {{ $item->name }}"
+                                aria-pressed="{{ $item->is_favourite ? 'true' : 'false' }}"
+                                class="inline-flex size-11 items-center justify-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+                                <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24"
+                                    fill="{{ $item->is_favourite ? 'currentColor' : 'none' }}"
+                                    stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                                    <path d="M12 21 3.8 13a5.4 5.4 0 0 1 7.6-7.7l.6.6.6-.6a5.4 5.4 0 0 1 7.6 7.7Z" />
+                                </svg>
+                            </button>
                         </form>
                         <form method="POST" action="{{ route('clothing.destroy', $item) }}"
                             class="absolute right-2 bottom-2"
