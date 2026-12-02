@@ -14,12 +14,10 @@ test('security page is displayed once the password is confirmed', function () {
         ->assertSee('Current password');
 });
 
-test('security page asks for the password first', function () {
-    $user = User::factory()->create();
-
-    $this->actingAs($user)
-        ->get(route('security.edit'))
-        ->assertRedirect(route('password.confirm'));
+test('security tab contains account actions without a confirmation detour', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('security.edit'))->assertOk()->assertSee('Current password')->assertSee('delete-user-button')->assertSee('confirm-logout-user-button');
+    $this->get(route('profile.edit'))->assertDontSee('delete-user-button')->assertDontSee('confirm-logout-user-button');
 });
 
 test('password can be updated', function () {

@@ -136,6 +136,7 @@
         Generate Outfits
     </button>
 
+    <p><a href="{{ route('preferences.edit') }}">Suggestion preferences</a> · <a href="{{ route('profile.edit') }}">Change forecast city</a></p>
     <p id="status" role="status" aria-live="polite"></p>
 
     <div id="outfits" class="outfits"></div>
@@ -175,6 +176,12 @@ button.addEventListener('click', async () => {
 
         status.textContent =
             `${data.suggestions.length} outfits found!`;
+
+        if (data.forecast) {
+            status.textContent += ' ' + data.forecast + ' (Open-Meteo)';
+        } else if (data.weather_enabled) {
+            status.textContent += ' Forecast unavailable. Showing wardrobe suggestions.';
+        }
 
         data.suggestions.forEach((outfit, index) => {
             const card = document.createElement('article');

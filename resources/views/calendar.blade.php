@@ -32,7 +32,7 @@
 @endphp
 
 <x-layouts.app title="Calendar">
-    <div x-data="vesteCalendar({{ $entriesJson->toJson() }}, {{ $eventsJson->toJson() }}, {{ Js::from($forecast) }}, '{{ now()->format('Y-m-d') }}')" class="mx-auto max-w-lg pb-24">
+    <div x-data="vesteCalendar({{ $entriesJson->toJson() }}, {{ $eventsJson->toJson() }}, {{ Js::from($forecast) }}, '{{ $forecastToday }}')" class="mx-auto max-w-lg pb-24">
 
         <!-- Header & Weather Card -->
         <div class="mb-6 flex items-start justify-between">
@@ -45,10 +45,10 @@
             </div>
 
             <div class="rounded-lg border border-border bg-muted px-3.5 py-2 text-right shadow-xs">
-                <div class="text-sm font-semibold">{{ $forecast[now()->toDateString()] ?? 'Forecast not available yet' }}</div>
-                @if (!auth()->user()->location_label)
-                    <a class="text-xs underline" href="{{ route('profile.edit') }}">Set forecast city</a>
-                @endif
+                <div class="text-sm font-semibold">{{ $forecast[$forecastToday] ?? 'Forecast not available yet' }}</div>
+                <div class="text-xs">{{ auth()->user()->location_label }}</div>
+                <a class="text-xs underline" href="https://open-meteo.com/">Open-Meteo</a>
+                    <a class="text-xs underline" href="{{ route('profile.edit') }}">{{ auth()->user()->location_label ? 'Change city' : 'Set forecast city' }}</a>
                 <div class="mt-1 text-[8px] tracking-widest uppercase opacity-65">Today</div>
             </div>
         </div>

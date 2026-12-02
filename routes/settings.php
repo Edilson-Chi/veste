@@ -10,13 +10,13 @@ Route::middleware('auth')->prefix('settings')->group(function () {
     Route::redirect('/', '/settings/profile');
 
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('forecast-cities', [ProfileController::class, 'cities'])->middleware('throttle:90,1')->name('forecast.cities');
     Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
 
     Route::middleware('verified')->group(function () {
         Route::delete('profile', [ProfileController::class, 'destroy'])->middleware('throttle:6,1')->name('profile.destroy');
 
-        Route::view('security', 'settings.security')
-            ->middleware('password.confirm')->name('security.edit');
+        Route::view('security', 'settings.security')->name('security.edit');
 
         Route::put('password', [SecurityController::class, 'update'])
             ->middleware('throttle:6,1')->name('user-password.update');
