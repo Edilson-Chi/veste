@@ -105,3 +105,14 @@ test('profile does not display another users clothing', function () {
         ->assertSee('My Blue Jacket')
         ->assertDontSee('Private Red Dress');
 });
+
+test('favourites belong to the signed in wardrobe', function () {
+    $owner = User::factory()->create();
+    $outfit = Outfit::factory()->for($owner)->create();
+    $this->actingAs(User::factory()->create())->patch(route('profile.favourite', $outfit), ['is_favourite' => 1])->assertForbidden();
+    foreach ([1, 0] as $selected) {
+        $this->actingAs($owner)->patch(route('profile.favourite', $outfit), ['is_favourite' => $selected])->assertRedirect(route('profile.show'));
+        expect($outfit->refresh()->is_favourite)->toBe((bool) $selected);
+        $this->get(route('profile.show'))->assertSee($outfit->name)->assertSee($selected ? 'Remove from favourites' : 'Add to favourites');
+    }
+});

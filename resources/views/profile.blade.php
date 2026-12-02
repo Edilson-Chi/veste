@@ -121,6 +121,33 @@
             </div>
         </section>
 
+        <section class="space-y-4">
+            <h2 class="font-display text-3xl">My outfits</h2>
+            @forelse ($outfits as $outfit)
+                <article class="rounded-md border border-border p-4">
+                    <details>
+                        <summary>{{ $outfit->name }}{{ $outfit->is_favourite ? ' · Favourite' : '' }}</summary>
+                        <ul class="my-3">
+                            @forelse ($outfit->items as $item)
+                                <li>{{ $item->name }} · {{ ucfirst($item->category->value) }}</li>
+                            @empty
+                                <li>No pieces remaining in this outfit.</li>
+                            @endforelse
+                        </ul>
+                    </details>
+                    <form method="POST" action="{{ route('profile.favourite', $outfit) }}" class="mt-2">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="is_favourite" value="{{ $outfit->is_favourite ? 0 : 1 }}">
+                        <button class="underline">{{ $outfit->is_favourite ? 'Remove from favourites' : 'Add to favourites' }}</button>
+                    </form>
+                </article>
+            @empty
+                <a class="underline" href="{{ route('mirror') }}">Create your first outfit in Mirror</a>
+            @endforelse
+            {{ $outfits->links() }}
+        </section>
+
         {{-- Wardrobe preview --}}
         <section class="space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
