@@ -4,6 +4,7 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ClothingItemController;
 use App\Http\Controllers\OutfitSuggestionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SurpriseMeController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
@@ -42,6 +43,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         OutfitSuggestionController::class,
         'generate',
     ])->name('suggestions.generate');
+
+    Route::get('surprise', SurpriseMeController::class)->name('surprise');
 
     Route::patch('profile/outfits/{outfit}/favourite', [ProfileController::class, 'favourite'])->name('profile.favourite');
     Route::get('profile', [ProfileController::class, 'show'])
