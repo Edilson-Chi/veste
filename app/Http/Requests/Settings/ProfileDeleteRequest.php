@@ -10,6 +10,8 @@ class ProfileDeleteRequest extends FormRequest
 {
     use PasswordValidationRules;
 
+    protected $errorBag = 'accountDeletion';
+
     /**
      * Get the validation rules that apply to the request.
      *

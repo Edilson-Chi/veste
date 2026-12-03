@@ -1,253 +1,52 @@
+<x-layouts.app title="Outfit Suggestions">
+    <header class="mx-auto max-w-3xl space-y-3 text-center">
+        <h1 class="font-display text-5xl font-medium">Outfit suggestions</h1>
+        <x-mirror-navigation />
+        @if ($forecast)
+            <p>{{ $forecast }} <a class="text-sm underline" href="https://open-meteo.com/">Open-Meteo</a></p>
+        @elseif ($weather_enabled && auth()->user()->location_label)
+            <p>Forecast unavailable for {{ auth()->user()->location_label }}. Suggestions use your wardrobe.</p>
+        @endif
+        <nav class="flex flex-wrap justify-center gap-4 text-sm underline" aria-label="Suggestion settings">
+            <a href="{{ route('preferences.edit') }}">Suggestion preferences</a>
+            @if ($weather_enabled)
+                <a href="{{ route('profile.edit') }}">{{ auth()->user()->location_label ? 'Change forecast city' : 'Choose a forecast city' }}</a>
+            @endif
+        </nav>
+    </header>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Outfit Suggestions | Veste</title>
-
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            padding: 40px 20px;
-            background: #f7f5ef;
-            color: #23382e;
-            font-family: Arial, sans-serif;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: auto;
-        }
-
-        h1 {
-            font-size: 2.2rem;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            color: #667568;
-            margin-bottom: 28px;
-        }
-
-        button {
-            background: #244b3b;
-            color: white;
-            border: 0;
-            border-radius: 10px;
-            padding: 13px 24px;
-            font-size: 1rem;
-            cursor: pointer;
-        }
-
-        button:hover { background: #34634e; }
-        button:disabled { opacity: .6; cursor: wait; }
-
-        #status { margin-top: 20px; }
-
-        .outfits {
-            display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(260px, 1fr));
-            gap: 24px;
-            margin-top: 24px;
-        }
-
-        .outfit-card {
-            background: white;
-            padding: 20px;
-            border-radius: 18px;
-            box-shadow: 0 5px 20px #0000000d;
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 18px;
-        }
-
-        .card-header h2 {
-            margin: 0;
-            font-size: 1.1rem;
-        }
-
-        .score {
-            background: #f1e7c5;
-            color: #69551f;
-            padding: 7px 10px;
-            border-radius: 20px;
-            font-size: .8rem;
-            white-space: nowrap;
-        }
-
-        .items {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .item {
-            min-width: 0;
-        }
-
-        .item-image {
-            width: 100%;
-            aspect-ratio: 1;
-            object-fit: contain;
-            background: #f4f2ed;
-            border-radius: 12px;
-        }
-
-        .placeholder {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #88968b;
-            font-size: 2rem;
-        }
-
-        .item-name {
-            font-size: .88rem;
-            font-weight: bold;
-            margin: 9px 0 3px;
-        }
-
-        .item-colour {
-            color: #748075;
-            font-size: .78rem;
-            margin: 0;
-            text-transform: capitalize;
-        }
-    </style>
-</head>
-<body>
-<main class="container">
-    <h1>Outfit Suggestions</h1>
-
-    <p class="subtitle">
-        Discover new combinations from your wardrobe.
-    </p>
-
-    <button id="generateBtn" type="button">
-        Generate Outfits
-    </button>
-
-    <p id="status" role="status" aria-live="polite"></p>
-
-    <div id="outfits" class="outfits"></div>
-</main>
-
-<script>
-const button = document.getElementById('generateBtn');
-const container = document.getElementById('outfits');
-const status = document.getElementById('status');
-
-button.addEventListener('click', async () => {
-    button.disabled = true;
-    status.textContent = 'Generating suggestions...';
-    container.replaceChildren();
-
-    try {
-        const response = await fetch(
-            @json(route('suggestions.generate')),
-            { headers: { Accept: 'application/json' } }
-        );
-
-        if (!response.ok) {
-            throw new Error('Unable to generate suggestions.');
-        }
-
-        const data = await response.json();
-
-        if (!Array.isArray(data.suggestions)) {
-            throw new Error('Invalid suggestions response.');
-        }
-
-        if (data.suggestions.length === 0) {
-            status.textContent =
-                'Add more clothing to get outfit suggestions!';
-            return;
-        }
-
-        status.textContent =
-            `${data.suggestions.length} outfits found!`;
-
-        data.suggestions.forEach((outfit, index) => {
-            const card = document.createElement('article');
-            card.className = 'outfit-card';
-
-            const header = document.createElement('div');
-            header.className = 'card-header';
-
-            const title = document.createElement('h2');
-            title.textContent = `Outfit ${index + 1}`;
-
-            const score = document.createElement('span');
-            score.className = 'score';
-            score.textContent = `Score ${outfit.score}`;
-
-            header.append(title, score);
-            card.appendChild(header);
-
-            const items = document.createElement('div');
-            items.className = 'items';
-
-            outfit.items.forEach(item => {
-                const tile = document.createElement('div');
-                tile.className = 'item';
-
-                const placeholder = document.createElement('div');
-                placeholder.className =
-                    'item-image placeholder';
-                placeholder.textContent = '✦';
-                placeholder.setAttribute(
-                    'aria-label', 'No clothing image available'
-                );
-
-                if (item.image_url) {
-                    const image = document.createElement('img');
-                    image.className = 'item-image';
-                    image.src = item.image_url;
-                    image.alt = item.name;
-                    image.loading = 'lazy';
-                    image.onerror = () => {
-                        image.replaceWith(placeholder);
-                    };
-                    tile.appendChild(image);
-                } else {
-                    tile.appendChild(placeholder);
-                }
-
-                const name = document.createElement('p');
-                name.className = 'item-name';
-                name.textContent = item.name;
-
-                const colour = document.createElement('p');
-                colour.className = 'item-colour';
-                colour.textContent =
-                    `${item.category} · ${item.colour}`;
-
-                tile.append(name, colour);
-                items.appendChild(tile);
-            });
-
-            card.appendChild(items);
-            container.appendChild(card);
-        });
-
-    } catch (error) {
-        status.textContent =
-            error instanceof Error
-                ? error.message
-                : 'Unable to generate suggestions.';
-    } finally {
-        button.disabled = false;
-    }
-});
-</script>
-</body>
-</html>
+    @if (empty($suggestions))
+        <section class="mx-auto mt-12 max-w-xl space-y-3 rounded-md border border-dashed border-border p-8 text-center">
+            <h2 class="font-display text-3xl">Build your first combination</h2>
+            <p>Add a top and a bottom, or a dress and shoes, to get outfit suggestions.</p>
+            <a class="inline-block underline" href="{{ route('clothing.create') }}">Add a piece</a>
+        </section>
+    @else
+        <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            @foreach ($suggestions as $suggestion)
+                <article class="flex flex-col gap-4 rounded-md border border-border bg-card p-4">
+                    <h2 class="font-display text-2xl">{{ $suggestion['items'][0]['name'] }} &amp; {{ $suggestion['items'][1]['name'] }}</h2>
+                    <ul class="grid grid-cols-2 gap-3">
+                        @foreach ($suggestion['items'] as $item)
+                            <li class="min-w-0">
+                                <div class="flex aspect-square items-center justify-center rounded-sm bg-muted">
+                                    @if ($item['image_url'])
+                                        <img src="{{ $item['image_url'] }}" alt="{{ $item['name'] }}" loading="lazy"
+                                            class="size-full object-contain" onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
+                                        <span hidden class="font-display text-lg">{{ ucfirst($item['category']) }}</span>
+                                    @else
+                                        <span class="font-display text-lg">{{ ucfirst($item['category']) }}</span>
+                                    @endif
+                                </div>
+                                <p class="mt-1 font-medium">{{ $item['name'] }}</p>
+                                <p class="text-sm text-muted-foreground">{{ ucfirst($item['colour']) }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <a class="mt-auto inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-primary-foreground"
+                        href="{{ route('mirror', ['suggestion' => implode(',', array_column($suggestion['items'], 'id'))]) }}">Try in Mirror</a>
+                </article>
+            @endforeach
+        </div>
+    @endif
+</x-layouts.app>

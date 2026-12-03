@@ -1,33 +1,31 @@
-{{-- The signed-in frame: wordmark, main navigation and log out. --}}
 @props(['title' => null])
 
+@php
+    $tabs = [
+        ['Closet', 'closet', request()->routeIs('closet'), 'M10 6a2 2 0 1 1 3 1.7c-.8.5-1 1-1 2.3v1l8.5 5a1.5 1.5 0 0 1-.8 2.8H4.3a1.5 1.5 0 0 1-.8-2.8L12 11'],
+        ['Add', 'clothing.create', request()->routeIs('clothing.create'), 'M12 4v16M4 12h16'],
+        ['Mirror', 'mirror', request()->routeIs('mirror', 'calendar.*', 'suggestions.*'), 'M18 9a6 7 0 1 1-12 0 6 7 0 1 1 12 0ZM12 16v5m-4 0h8'],
+        ['Profile', 'profile.show', request()->routeIs('profile.*', 'security.*', 'appearance.*', 'preferences.*', 'google.*'), 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a8 8 0 0 1 16 0v1'],
+    ];
+@endphp
+
 <x-layouts.base :title="$title">
-    <div class="min-h-svh bg-background">
-        <header class="border-b border-border bg-muted">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
-                <a href="{{ route('closet') }}"
-                    class="rounded-sm font-display text-2xl font-medium tracking-[0.12em] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">VESTE</a>
+    <div class="min-h-svh bg-background md:pl-20">
+        <nav aria-label="Main" class="group fixed inset-x-0 bottom-0 z-40 flex items-center justify-evenly border-t border-border bg-background px-2 pt-1 pb-[calc(.25rem+env(safe-area-inset-bottom))] md:inset-y-0 md:right-auto md:w-20 md:flex-col md:items-stretch md:justify-center md:gap-6 md:border-0 md:px-4 md:py-2 md:transition-[width] md:duration-200 md:ease-out md:focus-within:w-52 md:hover:w-52 motion-reduce:transition-none">
+            @foreach ($tabs as [$label, $route, $active, $icon])
+                <a href="{{ route($route) }}" aria-label="{{ $label }}"
+                    @if ($active) aria-current="{{ request()->routeIs($route) ? 'page' : 'location' }}" @endif
+                    class="inline-flex size-12 items-center justify-center rounded-full md:w-full md:justify-start md:overflow-hidden md:px-3 focus-visible:ring-2 focus-visible:ring-ring {{ $active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent' }}">
+                    <svg aria-hidden="true" class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="{{ $icon }}" />
+                    </svg>
+                    <span aria-hidden="true" class="ml-4 hidden whitespace-nowrap font-medium opacity-0 md:inline md:transition-opacity md:duration-150 md:group-hover:opacity-100 md:group-focus-within:opacity-100 motion-reduce:transition-none">{{ $label }}</span>
+                </a>
+            @endforeach
+        </nav>
 
-                <nav aria-label="Main" class="flex flex-1 items-center gap-1">
-                    <x-nav-link :href="route('closet')" :active="request()->routeIs('closet')">Closet</x-nav-link>
-                    <x-nav-link :href="route('clothing.create')" :active="request()->routeIs('clothing.create')">Add</x-nav-link>
-                    <x-nav-link :href="route('profile.edit')" :active="request()->routeIs('profile.edit', 'security.edit', 'appearance.edit')">Settings</x-nav-link>
-                </nav>
-
-                <div class="flex items-center gap-4">
-                    <span class="hidden font-body text-lg sm:inline">{{ auth()->user()->first_name ?? auth()->user()->name }}</span>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" data-test="logout-button"
-                            class="inline-flex min-h-11 items-center rounded-sm px-2 font-label text-xs font-bold tracking-[0.2em] uppercase hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                            Log out
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </header>
-
-        <main class="mx-auto max-w-6xl px-5 py-10">
+        <main class="mx-auto max-w-6xl px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 md:py-10">
             {{ $slot }}
         </main>
     </div>

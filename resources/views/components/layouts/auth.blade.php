@@ -11,15 +11,15 @@
 
 <x-layouts.base :title="$title">
     <div class="flex min-h-svh flex-col bg-muted text-foreground lg:grid lg:grid-cols-2">
-        <header
-            class="flex flex-col items-center px-6 pt-14 pb-12 text-center lg:min-h-svh lg:items-start lg:justify-center lg:px-[8vw] lg:py-16 lg:text-left">
+        <header class="flex flex-col items-center justify-center pt-10 pb-7 lg:px-[8vw] lg:py-16">
             <a href="{{ route('home') }}" aria-label="Veste, go to the log in page"
-                class="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                class="justify-center rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                 <span
-                    class="block font-display text-6xl leading-none font-medium tracking-[0.12em] whitespace-nowrap sm:text-7xl lg:text-[clamp(4rem,8.5vw,9rem)]">VESTE</span>
+                    class="block font-display text-7xl leading-none font-medium tracking-[0.12em] whitespace-nowrap lg:text-[clamp(4rem,8.5vw,9rem)]">VESTE</span>
             </a>
-            <p class="mt-6 font-label text-xs tracking-[0.25em] text-muted-foreground uppercase">
-                &rsquo;26 10 04 &middot; The Closet Issue
+            <p
+                class="mt-1 justify-center font-medium text-xs md:text-lg lg:text-lg tracking-[0.25em] text-muted-foreground uppercase">
+                Closet Management
             </p>
         </header>
 
@@ -28,7 +28,7 @@
             <div class="w-full max-w-md">
                 @if ($tabs)
                     <nav aria-label="Account" class="mb-8 flex justify-center gap-3">
-                        <x-auth-tab :href="route('login')" :active="! request()->routeIs('signup')">Log in</x-auth-tab>
+                        <x-auth-tab :href="route('login')" :active="!request()->routeIs('signup')">Log in</x-auth-tab>
                         <x-auth-tab :href="route('signup')" :active="request()->routeIs('signup')">Sign up</x-auth-tab>
                     </nav>
                 @endif

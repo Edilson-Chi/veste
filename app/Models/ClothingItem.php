@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property int $id
  * @property int $user_id
  * @property int|null $starter_piece_id
+ * @property bool $is_favourite
  * @property string $name
  * @property string $colour
  * @property string|null $colour_hex
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
     'user_id',
     'starter_piece_id',
     'name',
+    'is_favourite',
     'colour',
     'colour_hex',
     'category',
@@ -42,6 +44,7 @@ class ClothingItem extends Model
     protected function casts(): array
     {
         return [
+            'is_favourite' => 'boolean',
             'category' => ClothingCategory::class,
         ];
     }

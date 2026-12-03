@@ -2,13 +2,12 @@
     <h1 class="sr-only">Create your Veste account</h1>
 
     {{-- signupForm (resources/js/app.js) drives the live checklist and the match check. --}}
-    <form method="POST" action="{{ route('register.store') }}" novalidate class="grid gap-6"
-        x-data="signupForm()" x-on:submit="busy = true" x-on:pageshow.window="busy = false">
+    <form method="POST" action="{{ route('register.store') }}" novalidate class="grid gap-6" x-data="signupForm()"
+        x-on:submit="busy = true" x-on:pageshow.window="busy = false">
         @csrf
 
-        <div class="grid grid-cols-2 gap-4 sm:gap-6">
-            <x-field name="first_name" label="First name" autocomplete="given-name" />
-            <x-field name="last_name" label="Last name" autocomplete="family-name" />
+        <div>
+            <x-field name="name" label="name" autocomplete="name" />
         </div>
 
         <x-field name="username" label="Username" leading="@" autocomplete="username" autocapitalize="none"
@@ -41,6 +40,7 @@
         </x-checkbox>
 
         <x-button class="w-full" data-test="register-user-button" x-bind:disabled="busy">Create account</x-button>
+
 
         <p class="text-center font-body text-lg">
             Already have an account?

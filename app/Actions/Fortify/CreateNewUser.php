@@ -24,8 +24,7 @@ class CreateNewUser implements CreatesNewUsers
     public function create(array $input): User
     {
         Validator::make($input, [
-            'first_name' => $this->personNameRules(),
-            'last_name' => $this->personNameRules(),
+            'name' => $this->nameRules(),
             'username' => $this->usernameRules(),
             'email' => $this->emailRules(),
             'password' => $this->passwordRules(confirmed: false),
@@ -34,9 +33,7 @@ class CreateNewUser implements CreatesNewUsers
         ], $this->messages())->validate();
 
         return User::create([
-            'name' => "{$input['first_name']} {$input['last_name']}",
-            'first_name' => $input['first_name'],
-            'last_name' => $input['last_name'],
+            'name' => $input['name'],
             'username' => $input['username'],
             'email' => $input['email'],
             'password' => $input['password'],
@@ -52,10 +49,8 @@ class CreateNewUser implements CreatesNewUsers
     private function messages(): array
     {
         return [
-            'first_name.required' => 'Enter your first name.',
-            'first_name.regex' => 'Use letters only. Hyphens and apostrophes are allowed.',
-            'last_name.required' => 'Enter your last name.',
-            'last_name.regex' => 'Use letters only. Hyphens and apostrophes are allowed.',
+            'name.required' => 'Enter your name',
+            'name.regex' => 'Use letters only. Hyphens and apostrophes are allowed.',
             'username.required' => 'Choose a username.',
             'username.min' => 'Use at least 3 characters.',
             'username.max' => 'Use 30 characters or fewer.',

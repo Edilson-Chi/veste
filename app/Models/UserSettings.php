@@ -11,12 +11,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $user_id
  * @property bool $show_starter_pieces
  * @property bool $colour_matched_suggestions
+ * @property bool $weather_matched_suggestions
  * @property bool $outfit_of_the_day_reminder
  * @property bool $planner_reminders
  */
 #[Fillable([
     'show_starter_pieces',
     'colour_matched_suggestions',
+    'weather_matched_suggestions',
     'outfit_of_the_day_reminder',
     'planner_reminders',
 ])]
@@ -31,6 +33,7 @@ class UserSettings extends Model
     protected $attributes = [
         'show_starter_pieces' => true,
         'colour_matched_suggestions' => true,
+        'weather_matched_suggestions' => true,
         'outfit_of_the_day_reminder' => true,
         'planner_reminders' => false,
     ];
@@ -43,6 +46,7 @@ class UserSettings extends Model
         return [
             'show_starter_pieces' => 'boolean',
             'colour_matched_suggestions' => 'boolean',
+            'weather_matched_suggestions' => 'boolean',
             'outfit_of_the_day_reminder' => 'boolean',
             'planner_reminders' => 'boolean',
         ];

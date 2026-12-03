@@ -1,10 +1,29 @@
 <x-layouts.settings title="Profile" description="Update your name and email address.">
-    <form method="POST" action="{{ route('profile.update') }}" novalidate class="grid gap-6"
-        x-data="{ busy: false }" x-on:submit="busy = true" x-on:pageshow.window="busy = false">
+    <form method="POST" action="{{ route('profile.update') }}" novalidate class="grid gap-6" x-data="{ busy: false }"
+        x-on:submit="busy = true" x-on:pageshow.window="busy = false">
         @csrf
         @method('PATCH')
 
         <x-field name="name" label="Name" autocomplete="name" :value="auth()->user()->name" />
+
+        <x-field name="username" label="Username" :value="auth()->user()->username" />
+
+        <x-field name='bio' label='Bio' :multiline="true" rows="4" :value="auth()->user()->bio" maxlength="150"
+            hint="Up to 150 characters." />
+
+        <div x-data="cityPicker" data-endpoint="{{ route('forecast.cities') }}">
+            <x-field name="location_label" label="Forecast city" :value="auth()->user()->location_label"
+                autocomplete="off" x-ref="query" maxlength="120" x-on:input="search()"
+                hint="Type a city name, choose a match, then save your profile." />
+            <input type="hidden" name="latitude" x-ref="latitude" value="{{ old('latitude', auth()->user()->latitude) }}">
+            <input type="hidden" name="longitude" x-ref="longitude" value="{{ old('longitude', auth()->user()->longitude) }}">
+            <ul class="divide-y divide-border">
+                <template x-for="city in matches" :key="city.latitude + ',' + city.longitude">
+                    <li><button type="button" class="w-full p-2 text-left hover:underline" x-text="city.label" @click="select(city)"></button></li>
+                </template>
+            </ul>
+            <p role="status" class="text-sm" x-text="message"></p>
+        </div>
 
         <x-field name="email" label="Email" type="email" autocomplete="username" autocapitalize="none"
             spellcheck="false" :value="auth()->user()->email" />
@@ -34,51 +53,4 @@
         @csrf
     </form>
 
-    <div class="space-y-4 border-t border-border pt-8">
-        <div>
-            <h3 class="font-display text-2xl font-medium">Delete account</h3>
-            <p class="mt-1 font-body text-lg text-muted-foreground">Delete your account and all of its resources.</p>
-        </div>
-
-        <div class="space-y-4 rounded-md border border-destructive/30 bg-destructive/5 p-4">
-            <p class="font-body text-lg text-destructive">
-                <strong>Warning.</strong> Please proceed with caution, this cannot be undone.
-            </p>
-
-            <div x-data>
-                <x-button type="button" variant="destructive" data-test="delete-user-button"
-                    x-on:click="$refs.deleteDialog.showModal()">Delete account</x-button>
-
-                {{-- A native <dialog> gives a focus trap and Escape-to-close for free. --}}
-                <dialog x-ref="deleteDialog" aria-labelledby="delete-title"
-                    @if ($errors->has('password')) x-init="$el.showModal()" @endif
-                    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-md border border-border bg-background p-6 text-foreground backdrop:bg-black/50">
-                    <form method="POST" action="{{ route('profile.destroy') }}" novalidate class="grid gap-6"
-                        x-data="{ busy: false }" x-on:submit="busy = true">
-                        @csrf
-                        @method('DELETE')
-
-                        <div>
-                            <h3 id="delete-title" class="font-display text-2xl font-medium">Are you sure you want to
-                                delete your account?</h3>
-                            <p class="mt-2 font-body text-lg text-muted-foreground">
-                                Once your account is deleted, all of its resources and data will also be permanently
-                                deleted. Please enter your password to confirm you would like to permanently delete your
-                                account.
-                            </p>
-                        </div>
-
-                        <x-field name="password" label="Password" password autocomplete="current-password" />
-
-                        <div class="flex justify-end gap-3">
-                            <x-button type="button" variant="outline"
-                                x-on:click="$el.closest('dialog').close()">Cancel</x-button>
-                            <x-button variant="destructive" data-test="confirm-delete-user-button"
-                                x-bind:disabled="busy">Delete account</x-button>
-                        </div>
-                    </form>
-                </dialog>
-            </div>
-        </div>
-    </div>
 </x-layouts.settings>

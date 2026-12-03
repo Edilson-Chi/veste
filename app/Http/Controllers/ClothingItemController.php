@@ -6,10 +6,12 @@ use App\Enums\ClothingCategory;
 use App\Http\Requests\StoreClothingItemRequest;
 use App\Models\ClothingItem;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -20,8 +22,40 @@ class ClothingItemController extends Controller
      */
     public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'category' => ['nullable', Rule::enum(ClothingCategory::class)],
+        ]);
+        $search = trim($filters['search'] ?? '');
+        $category = $filters['category'] ?? '';
+
+        $query = $request->user()->clothingItems();
+        if ($request->user()->settings?->show_starter_pieces === false) {
+            $query->whereNull('starter_piece_id');
+        }
+        $hasItems = $query->exists();
+        if ($request->boolean('favourites')) {
+            $query->where('is_favourite', true);
+        }
+
+        foreach (preg_split('/\s+/', $search, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $term) {
+            $query->where(function ($query) use ($term) {
+                $query->whereLike('name', '%'.$term.'%')
+                    ->orWhereLike('category', '%'.$term.'%')
+                    ->orWhereLike('colour', '%'.$term.'%');
+            });
+        }
+
+        if ($category !== '') {
+            $query->where('category', $category);
+        }
+
         return view('closet', [
-            'items' => $request->user()->clothingItems()->latest()->get(),
+            'items' => $query->latest()->get(),
+            'categories' => ClothingCategory::cases(),
+            'hasItems' => $hasItems,
+            'search' => $search,
+            'categoryFilter' => $category,
         ]);
     }
 
@@ -81,6 +115,54 @@ class ClothingItemController extends Controller
         return Storage::response($clothingItem->image_path, headers: [
             'Cache-Control' => 'private, max-age=86400',
         ]);
+    }
+
+    public function update(Request $request, ClothingItem $clothingItem): JsonResponse
+    {
+        Gate::authorize('update', $clothingItem);
+
+        $details = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'colour' => ['required', 'string', 'max:40'],
+            'category' => ['required', Rule::enum(ClothingCategory::class)],
+        ]);
+
+        $clothingItem->update($details);
+
+        $request->session()->flash('toast', [
+            'type' => 'success',
+            'message' => __('Updated :name in your closet.', ['name' => $clothingItem->name]),
+        ]);
+
+        return response()->json(['redirect' => route('closet')]);
+    }
+
+    public function favourite(Request $request, ClothingItem $clothingItem): RedirectResponse
+    {
+        Gate::authorize('update', $clothingItem);
+        $clothingItem->update($request->validate(['is_favourite' => ['required', 'boolean']]));
+
+        return back();
+    }
+
+    public function destroy(ClothingItem $clothingItem): RedirectResponse
+    {
+        Gate::authorize('delete', $clothingItem);
+
+        $name = $clothingItem->name;
+        $paths = array_values(array_unique(array_filter([
+            $clothingItem->image_path,
+            $clothingItem->source_photo_path,
+        ])));
+
+        $clothingItem->delete();
+
+        if ($paths !== []) {
+            rescue(fn () => Storage::delete($paths));
+        }
+
+        return to_route('closet')
+            ->with('toast', ['type' => 'success', 'message' => __('Deleted :name from your closet.', ['name' => $name])]);
     }
 
     private function uploadFailed(): RedirectResponse

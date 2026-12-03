@@ -11,6 +11,8 @@
                 <x-nav-link :href="route('profile.edit')" :active="request()->routeIs('profile.edit')">Profile</x-nav-link>
                 <x-nav-link :href="route('security.edit')" :active="request()->routeIs('security.edit')">Security</x-nav-link>
                 <x-nav-link :href="route('appearance.edit')" :active="request()->routeIs('appearance.edit')">Appearance</x-nav-link>
+                <x-nav-link :href="route('preferences.edit')" :active="request()->routeIs('preferences.edit')">Privacy and preferences</x-nav-link>
+                <x-nav-link :href="route('google.edit')" :active="request()->routeIs('google.edit')">Google Calendar</x-nav-link>
             </nav>
 
             <section class="max-w-xl space-y-10">

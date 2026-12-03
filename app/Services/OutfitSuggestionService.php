@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Enums\ClothingCategory;
 use App\Models\ClothingItem;
-use Illuminate\Support\Facades\Storage;
+use App\Models\UserSettings;
 
 class OutfitSuggestionService
 {
@@ -22,6 +22,7 @@ class OutfitSuggestionService
     ];
 
     /**
+     * @param  array{temperature: int, wet: bool, summary: string}|null  $weather
      * @return list<array{
      *     score: int,
      *     items: list<array{
@@ -32,7 +33,7 @@ class OutfitSuggestionService
      *     }>
      * }>
      */
-    public function suggest(int $userId, int $limit = 5): array
+    public function suggest(int $userId, int $limit = 5, ?array $weather = null): array
     {
         $items = ClothingItem::query()
             ->where('user_id', $userId)
@@ -64,12 +65,32 @@ class OutfitSuggestionService
         foreach ($dresses as $dress) {
             foreach ($shoes as $shoe) {
                 $this->addSuggestion($suggestions, [$dress, $shoe]);
+                if ($weather && ($weather['temperature'] < 15 || $weather['wet'])) {
+                    foreach ($outerwear as $jacket) {
+                        $this->addSuggestion($suggestions, [$dress, $shoe, $jacket]);
+                    }
+                }
             }
         }
 
+        $matchColours = UserSettings::where('user_id', $userId)->value('colour_matched_suggestions') ?? true;
+        $layerWeight = 0;
+        if ($weather !== null) {
+            $layerWeight = match (true) {
+                $weather['wet'], $weather['temperature'] < 15 => 1,
+                $weather['temperature'] >= 22 => -1,
+                default => 0,
+            };
+        }
+        foreach ($suggestions as &$suggestion) {
+            $hasLayer = in_array(ClothingCategory::Outerwear->value, array_column($suggestion['items'], 'category'), true);
+            $suggestion['weather_priority'] = $hasLayer ? $layerWeight : 0;
+        }
+        unset($suggestion);
         usort(
             $suggestions,
-            fn ($a, $b) => $b['score'] <=> $a['score']
+            fn ($a, $b) => ($b['weather_priority'] <=> $a['weather_priority'])
+                ?: ($matchColours ? $b['score'] <=> $a['score'] : 0)
                 ?: strcmp($a['key'], $b['key'])
         );
 
@@ -121,7 +142,7 @@ class OutfitSuggestionService
                 'category' => $item->category->value,
                 'colour' => $item->colour,
                 'image_url' => $item->image_path
-                    ? Storage::disk('public')->url($item->image_path)
+                    ? route('clothing.image', $item)
                     : null,
             ], $items),
 

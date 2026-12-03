@@ -5,7 +5,7 @@ use App\Models\ClothingItem;
 use App\Models\User;
 use App\Services\OutfitSuggestionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
@@ -132,10 +132,41 @@ test('returns clothing image URLs and handles missing images', function () {
 
     expect($shirtItem)->not->toBeNull()
         ->and($shirtItem['image_url'])
-        ->toBe(
-            Storage::disk('public')
-                ->url('clothing/white-tshirt.png')
-        )
+        ->toBe(route('clothing.image', $shirt))
         ->and($jeansItem)->not->toBeNull()
         ->and($jeansItem['image_url'])->toBeNull();
+});
+
+test('suggestions rank outerwear for cool weather and skip the forecast when disabled', function () {
+    $user = User::factory()->create(['location_label' => 'Kamloops', 'latitude' => 50.67, 'longitude' => -120.34]);
+    createSuggestionItem($user, 'Shirt', 'tops', 'black');
+    createSuggestionItem($user, 'Pants', 'bottoms', 'black');
+    createSuggestionItem($user, 'Sneakers', 'shoes', 'black');
+    createSuggestionItem($user, 'Jacket', 'outerwear', 'green');
+    Http::fakeSequence()->push(['daily' => ['time' => [now()->toDateString()], 'temperature_2m_max' => [5], 'weather_code' => [0]]])
+        ->push(['daily' => ['time' => [now()->toDateString()], 'temperature_2m_max' => [26], 'weather_code' => [0]]]);
+    $this->actingAs($user);
+    $cold = $this->getJson(route('suggestions.generate'))->assertOk()->json('suggestions.0.items');
+    expect(array_column($cold, 'name'))->toContain('Jacket');
+    $user->update(['latitude' => 49]);
+    $warm = $this->getJson(route('suggestions.generate'))->assertOk()->json('suggestions.0.items');
+    expect(array_column($warm, 'name'))->not->toContain('Jacket');
+    $user->settings()->update(['weather_matched_suggestions' => false]);
+    $user->unsetRelation('settings');
+    $user->update(['latitude' => 48]);
+    $this->getJson(route('suggestions.generate'))->assertOk()->assertJsonPath('forecast', null)->assertJsonPath('weather_enabled', false);
+    Http::assertSentCount(2);
+});
+
+test('suggestions lead to an editable mirror outfit and handle pieces removed since generation', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get(route('suggestions.index'))->assertOk()->assertSee('Build your first combination');
+    $top = createSuggestionItem($user, 'Linen Shirt', 'tops', 'white');
+    $bottom = createSuggestionItem($user, 'Trousers', 'bottoms', 'black');
+    $url = route('mirror', ['suggestion' => "$top->id,$bottom->id"]);
+    $this->get(route('suggestions.index'))->assertOk()->assertSee('Linen Shirt')->assertSee($url)->assertSee('Try in Mirror');
+    $this->get($url)->assertOk()->assertViewHas('suggestion', [$top->id, $bottom->id]);
+    $this->actingAs(User::factory()->create())->get($url)->assertRedirect(route('suggestions.index'));
+    $bottom->delete();
+    $this->actingAs($user)->get($url)->assertRedirect(route('suggestions.index'));
 });

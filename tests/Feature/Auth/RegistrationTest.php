@@ -16,8 +16,7 @@ beforeEach(function () {
 function validSignup(array $overrides = []): array
 {
     return [
-        'first_name' => 'Sofia',
-        'last_name' => 'Pierre',
+        'name' => 'Sofia Pierre',
         'username' => 'sofia.pierre',
         'email' => 'sofia@example.com',
         'password' => 'Str0ng!Pass',
@@ -47,8 +46,6 @@ test('sign up stores the account with a hashed password, accepted terms and defa
 
     expect($user)->not->toBeNull()
         ->and($user->name)->toBe('Sofia Pierre')
-        ->and($user->first_name)->toBe('Sofia')
-        ->and($user->last_name)->toBe('Pierre')
         ->and($user->username)->toBe('sofia.pierre')
         ->and($user->password)->not->toBe('Str0ng!Pass')
         ->and(Hash::check('Str0ng!Pass', $user->password))->toBeTrue()
@@ -82,14 +79,8 @@ test('sign up shows the right message under the right field', function (array $o
     $this->assertGuest();
     expect(User::count())->toBe(0);
 })->with([
-    'first name with a digit' => [['first_name' => 'Sofia1'], 'first_name', 'Use letters only. Hyphens and apostrophes are allowed.'],
-    'first name with a doubled apostrophe' => [['first_name' => "O''Brien"], 'first_name', 'Use letters only. Hyphens and apostrophes are allowed.'],
-    'first name ending in an apostrophe' => [['first_name' => "Brien'"], 'first_name', 'Use letters only. Hyphens and apostrophes are allowed.'],
-    'first name with a space' => [['first_name' => 'Mary Jane'], 'first_name', 'Use letters only. Hyphens and apostrophes are allowed.'],
-    'first name with a doubled hyphen' => [['first_name' => 'Anne--Marie'], 'first_name', 'Use letters only. Hyphens and apostrophes are allowed.'],
-    'first name starting with a hyphen' => [['first_name' => '-Anne'], 'first_name', 'Use letters only. Hyphens and apostrophes are allowed.'],
-    'empty first name' => [['first_name' => ''], 'first_name', 'Enter your first name.'],
-    'empty last name' => [['last_name' => ''], 'last_name', 'Enter your last name.'],
+    'empty name' => [['name' => ''], 'name', 'Enter your name'],
+    'name too long' => [['name' => str_repeat('a', 256)], 'name', 'The name field must not be greater than 255 characters.'],
     'username too short' => [['username' => 'ab'], 'username', 'Use at least 3 characters.'],
     'username with a space' => [['username' => 'sofia pierre'], 'username', 'Use letters, numbers, dots or underscores.'],
     'username with a symbol' => [['username' => 'sofia!'], 'username', 'Use letters, numbers, dots or underscores.'],

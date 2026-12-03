@@ -53,3 +53,24 @@ The database connection is controlled by `.env`. The example environment uses
 PostgreSQL; Laravel's fallback connection is SQLite. Keep the existing database
 settings and application key when updating an installation. Tests use in-memory
 SQLite and do not require changing the application database.
+
+## Railway deployment
+
+Use the existing Laravel project as the web service root. Railway's Railpack
+builder serves the public directory. The deployment configuration runs Laravel
+migrations before release and checks the application's `/up` endpoint.
+
+Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` to the HTTPS service
+URL, and a persistent `APP_KEY` in the service environment. Set
+`DB_CONNECTION=pgsql` and `DB_URL` to the attached PostgreSQL connection URL.
+With the default local filesystem, mount a persistent volume at
+`/app/storage/app/private` for wardrobe photos and Mirror cutouts.
+Configure the mail transport for password resets and verification. For a
+separate image-removal service, set `MIRROR_REMBG_URL` to its private address.
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google Calendar
+connections. Register the HTTPS application URL followed by
+`/settings/google-calendar/callback` as the web client's redirect URI.
+City lookup and daily forecasts use Open-Meteo. A user chooses their city in
+profile settings. After release, open the login page and verify its built CSS
+and JavaScript load, then sign in and open Closet and Calendar.

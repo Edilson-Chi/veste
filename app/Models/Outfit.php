@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\EntryStatus;
 use Database\Factories\OutfitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
@@ -21,9 +24,6 @@ class Outfit extends Model
     /** @use HasFactory<OutfitFactory> */
     use HasFactory;
 
-    /**
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -37,11 +37,43 @@ class Outfit extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<CalendarEntry, $this> */
+    public function calendarEntries(): HasMany
+    {
+        return $this->hasMany(CalendarEntry::class);
+    }
+
     /**
-     * Pieces on the canvas, with their placement as percentages of the canvas.
-     *
-     * @return BelongsToMany<ClothingItem, $this>
+     * Most recent calendar entry for this outfit.
      */
+    /**
+     * Most recent calendar entry for this outfit.
+     *
+     * @return HasOne<CalendarEntry, $this>
+     */
+    public function latestCalendarEntry(): HasOne
+    {
+        return $this->hasOne(CalendarEntry::class)
+            ->latestOfMany('entry_date');
+    }
+
+    /**
+     * Check if the outfit has ever been logged as worn.
+     */
+    public function isWorn(): bool
+    {
+        if ($this->relationLoaded('calendarEntries')) {
+            return $this->calendarEntries->contains(
+                fn (CalendarEntry $entry) => $entry->status === EntryStatus::Logged
+            );
+        }
+
+        return $this->calendarEntries()
+            ->where('status', EntryStatus::Logged)
+            ->exists();
+    }
+
+    /** @return BelongsToMany<ClothingItem, $this> */
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(ClothingItem::class, 'outfit_items')
