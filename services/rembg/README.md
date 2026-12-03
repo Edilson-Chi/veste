@@ -8,20 +8,17 @@ If the service is off, Mirror still works and shows the original photo. Once you
 
 The first start downloads the AI model (about 176 MB). The install itself is about 480 MB.
 
-## Set up once (Windows, from this folder)
+## Start it (one command)
+
+From the project root, in its own terminal, and keep it running while you use Mirror:
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+python services/rembg/start.py
 ```
 
-## Start it
+The first run sets everything up by itself: it makes `services/rembg/.venv`, installs `requirements.txt` into it and downloads the model. That takes a few minutes. Later runs start in a few seconds. If `requirements.txt` changes after a `git pull`, it installs again. It works the same on Windows, Mac and Linux (on Mac you may need `python3`).
 
-Keep this running in its own terminal while you use Mirror:
-
-```powershell
-.venv\Scripts\python server.py
-```
+The install and the model stay on your own computer and are never pushed (see `.gitignore`), the same as `vendor` and `node_modules`.
 
 The app looks for it at `http://127.0.0.1:7000`. To use another address, set `MIRROR_REMBG_URL` in `.env`.
 
