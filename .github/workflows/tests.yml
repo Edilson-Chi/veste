@@ -62,3 +62,117 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+  # The Mirror page's JavaScript tests and the bg remover's Python tests.
+  # Runs at the same time as the PHP job above.
+  js-python-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+
+      - name: Run Mirror JavaScript tests
+        run: node --test "tests/js/**/*.test.js"
+
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.14'
+
+      - name: Install bg remover packages
+        run: python -m pip install -r services/rembg/requirements.txt
+
+      - name: Run bg remover Python tests
+        run: python -m unittest discover -s services/rembg
+
+  # Simulated deployment: once every test passes, the app is set up the way
+  # Railway deploys it (production settings, no dev packages, production
+  # build and caches, migrations), started, and checked through the /up
+  # health check that Railway uses. A failure here means a deploy would fail.
+  deploy-simulation:
+    needs: [ci, js-python-tests]
+    runs-on: ubuntu-latest
+
+    env:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1:8000
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: veste
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: veste
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+
+      - name: Install production packages only
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+          npm ci
+
+      - name: Build production CSS and JavaScript
+        run: npm run build
+
+      - name: Create the app key
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      # The same command railway.toml runs before each release.
+      - name: Run migrations
+        run: php artisan migrate --force
+
+      - name: Cache config, routes and views for production
+        run: php artisan optimize
+
+      - name: Start the app and check it responds
+        run: |
+          php artisan serve --host=127.0.0.1 --port=8000 > server.log 2>&1 &
+          curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/up
+          curl --fail --silent --show-error http://127.0.0.1:8000/login | grep -q '/build/assets/'
+          echo "Health check passed and the login page loads the built assets."
+
+      - name: Show the server log if something failed
+        if: failure()
+        run: cat server.log || true
