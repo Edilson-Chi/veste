@@ -10,11 +10,37 @@ class SurpriseMeController extends Controller
 {
     public function __invoke(Request $request): RedirectResponse
     {
-        $items = $request->user()->clothingItems();
+        $byCategory = $request->user()->clothingItems()->get()
+            ->groupBy(fn ($item) => $item->category->value);
 
-        $top = (clone $items)->where('category', ClothingCategory::Tops)->first();
-        $bottom = (clone $items)->where('category', ClothingCategory::Bottoms)->first();
+        $pick = fn (ClothingCategory $category) => $byCategory->get($category->value)?->random();
 
-        return to_route('mirror', ['suggestion' => $top->id.','.$bottom->id]);
+        $top = $pick(ClothingCategory::Tops);
+        $bottom = $pick(ClothingCategory::Bottoms);
+        $dress = $pick(ClothingCategory::Dresses);
+
+        $bases = array_filter([
+            $top && $bottom ? [$top, $bottom] : null,
+            $dress ? [$dress] : null,
+        ]);
+
+        $outfit = $bases ? $bases[array_rand($bases)] : [];
+
+        if ($shoes = $pick(ClothingCategory::Shoes)) {
+            $outfit[] = $shoes;
+        }
+
+        if (random_int(0, 1) === 1 && $jacket = $pick(ClothingCategory::Outerwear)) {
+            $outfit[] = $jacket;
+        }
+
+        if (count($outfit) < 2) {
+            return to_route('closet')->with('toast', [
+                'type' => 'error',
+                'message' => 'Add a top and bottoms, or a dress and shoes, so we can surprise you.',
+            ]);
+        }
+
+        return to_route('mirror', ['suggestion' => collect($outfit)->pluck('id')->implode(',')]);
     }
 }
