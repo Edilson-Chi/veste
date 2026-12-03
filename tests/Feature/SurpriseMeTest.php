@@ -94,3 +94,11 @@ test('tapping Surprise me lands the user in the Mirror wearing a top and bottoms
             return $ids === [$top->id, $bottom->id];
         });
 });
+
+test('the Closet page offers a Surprise me button', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('closet'))
+        ->assertOk()
+        ->assertSee('Surprise me')
+        ->assertSee(route('surprise'), false);
+});
