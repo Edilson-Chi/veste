@@ -15,7 +15,7 @@ class SurpriseMeController extends Controller
         if ($outfit === []) {
             return to_route('closet')->with('toast', [
                 'type' => 'error',
-                'message' => 'Add a top and bottoms, or a dress and shoes, so we can surprise you.',
+                'message' => 'Add shoes and either a top with bottoms or a dress, so we can surprise you with a complete outfit.',
             ]);
         }
 
