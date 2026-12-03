@@ -25,6 +25,7 @@ class SurpriseOutfitPicker
     public function pick(User $user): array
     {
         $byCategory = $user->clothingItems()->get()
+            ->toBase()
             ->groupBy(fn (ClothingItem $item) => $item->category->value);
 
         $best = [];
@@ -52,7 +53,7 @@ class SurpriseOutfitPicker
     }
 
     /**
-     * @param  Collection<string, Collection<int, ClothingItem>>  $byCategory
+     * @param  Collection<array-key, Collection<int, ClothingItem>>  $byCategory
      * @return list<ClothingItem>
      */
     private function randomOutfit(Collection $byCategory): array
@@ -94,7 +95,7 @@ class SurpriseOutfitPicker
         return $clashes;
     }
 
-    /** @param  Collection<string, Collection<int, ClothingItem>>  $byCategory */
+    /** @param  Collection<array-key, Collection<int, ClothingItem>>  $byCategory */
     private function random(Collection $byCategory, ClothingCategory $category): ?ClothingItem
     {
         return $byCategory->get($category->value)?->random();
