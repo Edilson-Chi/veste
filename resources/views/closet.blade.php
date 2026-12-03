@@ -3,6 +3,9 @@
         <h1 class="font-display text-5xl font-medium">{{ str(auth()->user()->name)->trim()->before(' ') }}'s Closet</h1>
         <p class="font-label text-xs tracking-[0.2em] text-muted-foreground uppercase">
             {{ trans_choice(':count piece|:count pieces', $items->count()) }}</p>
+        <a href="{{ route('surprise') }}"
+            class="mt-2 inline-flex h-11 items-center gap-2 rounded-full border border-foreground px-6 font-label text-xs tracking-[0.2em] uppercase hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            <span aria-hidden="true">✦</span> Surprise me</a>
     </div>
 
     @php
