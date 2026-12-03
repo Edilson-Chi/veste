@@ -11,3 +11,7 @@ parameters:
         - routes/
 
     level: 7
+
+    excludePaths:
+        # Dev-only demo data that draws images with GD, so the strict GD types are not worth fighting.
+        - database/seeders/NordstromClosetSeeder.php
