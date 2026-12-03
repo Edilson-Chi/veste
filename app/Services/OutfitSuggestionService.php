@@ -8,18 +8,7 @@ use App\Models\UserSettings;
 
 class OutfitSuggestionService
 {
-    private const NEUTRALS = [
-        'black', 'white', 'grey', 'gray',
-        'beige', 'cream', 'brown', 'navy',
-    ];
-
-    private const COLOUR_PAIRS = [
-        'blue' => ['white', 'beige', 'brown'],
-        'red' => ['black', 'white', 'navy'],
-        'green' => ['white', 'beige', 'brown'],
-        'pink' => ['white', 'grey', 'beige'],
-        'yellow' => ['black', 'white', 'navy'],
-    ];
+    public function __construct(private ColourHarmony $harmony) {}
 
     /**
      * @param  array{temperature: int, wet: bool, summary: string}|null  $weather
@@ -122,7 +111,7 @@ class OutfitSuggestionService
 
         for ($i = 0; $i < count($items); $i++) {
             for ($j = $i + 1; $j < count($items); $j++) {
-                $score += $this->colourScore(
+                $score += $this->harmony->score(
                     $items[$i]->colour,
                     $items[$j]->colour
                 );
@@ -147,27 +136,5 @@ class OutfitSuggestionService
             ], $items),
 
         ];
-    }
-
-    private function colourScore(string $first, string $second): int
-    {
-        $first = strtolower(trim($first));
-        $second = strtolower(trim($second));
-
-        if ($first === $second) {
-            return 3;
-        }
-
-        if (in_array($first, self::NEUTRALS, true)
-            || in_array($second, self::NEUTRALS, true)) {
-            return 2;
-        }
-
-        if (in_array($second, self::COLOUR_PAIRS[$first] ?? [], true)
-            || in_array($first, self::COLOUR_PAIRS[$second] ?? [], true)) {
-            return 3;
-        }
-
-        return 0;
     }
 }

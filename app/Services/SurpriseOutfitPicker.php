@@ -19,15 +19,7 @@ class SurpriseOutfitPicker
 {
     private const ATTEMPTS = 200;
 
-    private const NEUTRALS = ['black', 'white', 'grey', 'gray', 'beige', 'cream', 'brown', 'navy'];
-
-    private const PAIRS = [
-        'blue' => ['white', 'beige', 'brown'],
-        'red' => ['black', 'white', 'navy'],
-        'green' => ['white', 'beige', 'brown'],
-        'pink' => ['white', 'grey', 'beige'],
-        'yellow' => ['black', 'white', 'navy'],
-    ];
+    public function __construct(private ColourHarmony $harmony) {}
 
     /** @return list<ClothingItem> the chosen pieces, or an empty list when the closet is too small */
     public function pick(User $user): array
@@ -95,23 +87,11 @@ class SurpriseOutfitPicker
 
         foreach ($outfit as $i => $first) {
             foreach (array_slice($outfit, $i + 1) as $second) {
-                $clashes += $this->goesTogether($first->colour, $second->colour) ? 0 : 1;
+                $clashes += $this->harmony->goTogether($first->colour, $second->colour) ? 0 : 1;
             }
         }
 
         return $clashes;
-    }
-
-    private function goesTogether(string $first, string $second): bool
-    {
-        $first = strtolower(trim($first));
-        $second = strtolower(trim($second));
-
-        return $first === $second
-            || in_array($first, self::NEUTRALS, true)
-            || in_array($second, self::NEUTRALS, true)
-            || in_array($second, self::PAIRS[$first] ?? [], true)
-            || in_array($first, self::PAIRS[$second] ?? [], true);
     }
 
     /** @param  Collection<string, Collection<int, ClothingItem>>  $byCategory */
