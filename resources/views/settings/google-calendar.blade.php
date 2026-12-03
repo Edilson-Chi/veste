@@ -1,3 +1,7 @@
+{{--
+    Google Calendar settings: shows the connected account with a Disconnect button,
+    or a Connect button that starts Google's sign-in (GoogleCalendarController).
+--}}
 <x-layouts.settings title="Google Calendar">
     @error('google') <p role="alert">{{ $message }}</p> @enderror
     @if ($account = auth()->user()->googleAccount)

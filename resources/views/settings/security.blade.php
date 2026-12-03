@@ -1,3 +1,6 @@
+{{--
+    Security settings: change password and delete the account.
+--}}
 <x-layouts.settings title="Security"
     description="Use a long, random password to keep your account secure.">
     <h3 class="font-display text-2xl">Change password</h3>

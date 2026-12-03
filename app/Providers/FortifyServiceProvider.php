@@ -16,6 +16,10 @@ use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
+/**
+ * Connects Laravel Fortify (login, sign-up, password reset, email verification)
+ * to Veste's own pages, actions, messages and rate limits.
+ */
 class FortifyServiceProvider extends ServiceProvider
 {
     /**
@@ -23,6 +27,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Veste's responses add a welcome toast after login and sign-up.
         $this->app->singleton(LoginResponseContract::class, LoginResponse::class);
         $this->app->singleton(RegisterResponseContract::class, RegisterResponse::class);
     }
@@ -80,6 +85,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
+        // At most 10 sign-up attempts per minute from one IP address.
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
         // Fortify registers its routes itself, so attach the limiter once the

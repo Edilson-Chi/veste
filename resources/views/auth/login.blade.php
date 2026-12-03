@@ -1,3 +1,7 @@
+{{--
+    Log in page (also the home page): email, password and "Keep me logged in".
+    The x-data busy flag disables the button while the form is sending, so it cannot be sent twice.
+--}}
 <x-layouts.auth title="Log in">
     <h1 class="sr-only">Log in to Veste</h1>
 

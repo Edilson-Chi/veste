@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Storage;
 const CUTOUT_PNG = "\x89PNG\r\n\x1a\ncut-out";
 
 /** A piece whose photo is stored on the fake disk. */
+// bg remover route: access rules, missing photos, making and keeping cut-outs, and falling back to the original.
+
 function pieceWithPhoto(?User $owner = null): ClothingItem
 {
     $owner ??= User::factory()->create();

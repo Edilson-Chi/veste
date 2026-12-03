@@ -4,6 +4,8 @@ use App\Http\Controllers\Settings\GoogleCalendarController;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 
+// Connecting and disconnecting Google Calendar (Google's servers are faked).
+
 test('connecting requires matching single use state and disconnect revokes access', function () {
     config(['services.google.client_id' => 'client', 'services.google.client_secret' => 'secret']);
     Http::preventStrayRequests();

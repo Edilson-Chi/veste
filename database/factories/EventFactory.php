@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Builds fake calendar events for tests.
+ *
  * @extends Factory<Event>
  */
 class EventFactory extends Factory

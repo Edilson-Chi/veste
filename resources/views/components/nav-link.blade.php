@@ -1,3 +1,6 @@
+{{--
+    A tab-style link, highlighted when it is the current page (aria-current="page").
+--}}
 @props(['href', 'active' => false])
 
 <a href="{{ $href }}" @if ($active) aria-current="page" @endif

@@ -4,6 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Laravel's standard tables for accounts, password-reset tokens and login sessions.
+ */
 return new class extends Migration
 {
     /**

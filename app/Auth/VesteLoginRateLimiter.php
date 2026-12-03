@@ -18,11 +18,17 @@ use Laravel\Fortify\LoginRateLimiter;
  */
 class VesteLoginRateLimiter extends LoginRateLimiter
 {
+    /**
+     * Whether this email and IP pair is currently locked out.
+     */
     public function tooManyAttempts(Request $request): bool
     {
         return $this->limiter->tooManyAttempts($this->lockKey($request), 1);
     }
 
+    /**
+     * Counts one failed login, and starts the lock once the limit is reached.
+     */
     public function increment(Request $request): void
     {
         $window = $this->lockoutSeconds();
@@ -36,22 +42,34 @@ class VesteLoginRateLimiter extends LoginRateLimiter
         }
     }
 
+    /**
+     * Seconds left until the lock ends, shown in the login error message.
+     */
     public function availableIn(Request $request): int
     {
         return $this->limiter->availableIn($this->lockKey($request));
     }
 
+    /**
+     * Resets the failure count and any lock, after a successful login.
+     */
     public function clear(Request $request): void
     {
         $this->limiter->clear($this->throttleKey($request));
         $this->limiter->clear($this->lockKey($request));
     }
 
+    /**
+     * Cache key for the lock, kept separate from the failure counter.
+     */
     private function lockKey(Request $request): string
     {
         return 'lock:'.$this->throttleKey($request);
     }
 
+    /**
+     * Lock length from config('veste.login_lockout_minutes'), in seconds.
+     */
     private function lockoutSeconds(): int
     {
         return (int) config('veste.login_lockout_minutes') * 60;

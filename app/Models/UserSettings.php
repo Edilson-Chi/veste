@@ -52,7 +52,11 @@ class UserSettings extends Model
         ];
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * The user these settings belong to.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -18,9 +18,13 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class SaveOutfitRequest extends FormRequest
 {
+    /** The most pieces one outfit can hold. */
     public const MAX_PIECES = 30;
 
     /**
+     * The rules for the outfit's name and each placed piece. Positions may go a little
+     * off the canvas (down to -50%) so a piece can be partly dragged out.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -39,6 +43,8 @@ class SaveOutfitRequest extends FormRequest
     }
 
     /**
+     * Plain-language error messages shown on the Mirror page.
+     *
      * @return array<string, string>
      */
     public function messages(): array

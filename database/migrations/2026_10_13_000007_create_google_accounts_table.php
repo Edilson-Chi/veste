@@ -4,6 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * A user's connected Google Calendar account and its OAuth tokens (one per user).
+ */
 return new class extends Migration
 {
     /**

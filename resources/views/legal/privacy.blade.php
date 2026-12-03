@@ -1,3 +1,6 @@
+{{--
+    Privacy Policy page, readable without signing in.
+--}}
 <x-layouts.legal title="Privacy Policy">
     <p>
         We collect the details you give us: your name, username, email address, the clothing photos you upload

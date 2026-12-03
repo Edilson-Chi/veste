@@ -2,6 +2,8 @@
 
 use App\Models\User;
 
+// Saving and reopening the privacy and preference switches.
+
 test('privacy and preferences can be changed and reopened', function () {
     $user = User::factory()->create();
     $values = ['is_private' => 1, 'show_starter_pieces' => 0, 'colour_matched_suggestions' => 0, 'weather_matched_suggestions' => 0, 'outfit_of_the_day_reminder' => 0, 'planner_reminders' => 1];

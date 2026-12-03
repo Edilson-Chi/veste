@@ -1,3 +1,8 @@
+{{--
+    Profile page: avatar, username, piece and look counts, pieces per category,
+    style insights (top colour and category), saved outfits with a favourites
+    filter, and a preview of the newest pieces. Data comes from ProfileController::show().
+--}}
 <x-layouts.app title="Profile">
     <div class="space-y-10">
 
@@ -122,6 +127,7 @@
         </section>
 
         <section class="space-y-4">
+            {{-- Saved outfits, favourites first; each can be expanded to list its pieces. --}}
             <h2 id="outfits" class="font-display text-3xl">My outfits</h2>
             <nav class="flex gap-4" aria-label="Outfit filters">
                 <a class="{{ request()->boolean('favourites') ? 'underline' : 'font-bold' }}" href="{{ route('profile.show') }}#outfits">All outfits</a>
@@ -139,6 +145,7 @@
                             @endforelse
                         </ul>
                     </details>
+                    {{-- Favourite toggle: sends the opposite of the current value and keeps the filter. --}}
                     <form method="POST" action="{{ route('profile.favourite', ['outfit' => $outfit, 'favourites' => (int) request()->boolean('favourites')]) }}" class="mt-2">
                         @csrf
                         @method('PATCH')

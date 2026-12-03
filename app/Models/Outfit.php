@@ -24,6 +24,11 @@ class Outfit extends Model
     /** @use HasFactory<OutfitFactory> */
     use HasFactory;
 
+    /**
+     * Converts is_favourite between the database and a true/false value.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -31,13 +36,21 @@ class Outfit extends Model
         ];
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * The user who saved this outfit.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /** @return HasMany<CalendarEntry, $this> */
+    /**
+     * Every calendar day this outfit was planned or logged on.
+     *
+     * @return HasMany<CalendarEntry, $this>
+     */
     public function calendarEntries(): HasMany
     {
         return $this->hasMany(CalendarEntry::class);
@@ -73,7 +86,11 @@ class Outfit extends Model
             ->exists();
     }
 
-    /** @return BelongsToMany<ClothingItem, $this> */
+    /**
+     * The pieces in this outfit, with their position and size on the Mirror canvas.
+     *
+     * @return BelongsToMany<ClothingItem, $this>
+     */
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(ClothingItem::class, 'outfit_items')

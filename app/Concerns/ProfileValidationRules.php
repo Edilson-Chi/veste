@@ -6,6 +6,11 @@ use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
+/**
+ * Shared rules for a user's name, username, bio and email, used by sign-up and profile settings.
+ *
+ * Passing a user id lets that user keep their own username and email when updating.
+ */
 trait ProfileValidationRules
 {
     /**

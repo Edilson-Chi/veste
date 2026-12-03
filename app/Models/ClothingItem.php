@@ -49,19 +49,31 @@ class ClothingItem extends Model
         ];
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * The user who owns this piece.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /** @return BelongsTo<StarterPiece, $this> */
+    /**
+     * The starter piece this was copied from, or null for the user's own upload.
+     *
+     * @return BelongsTo<StarterPiece, $this>
+     */
     public function starterPiece(): BelongsTo
     {
         return $this->belongsTo(StarterPiece::class);
     }
 
-    /** @return BelongsToMany<Outfit, $this> */
+    /**
+     * The saved outfits that include this piece.
+     *
+     * @return BelongsToMany<Outfit, $this>
+     */
     public function outfits(): BelongsToMany
     {
         return $this->belongsToMany(Outfit::class, 'outfit_items')

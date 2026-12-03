@@ -2,6 +2,9 @@
 
 use App\Models\User;
 
+// The public pages: home/login, sign up, the old /register address, Terms and Privacy,
+// and signed-in users being sent to their closet.
+
 test('a visitor landing on the home page sees the login form', function () {
     $this->get(route('home'))
         ->assertOk()

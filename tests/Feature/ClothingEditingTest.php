@@ -3,6 +3,8 @@
 use App\Models\ClothingItem;
 use App\Models\User;
 
+// Editing a piece's details from the closet: owners only, validation, and the editor dialog.
+
 test('owners can update clothing details with a success toast', function () {
     $item = ClothingItem::factory()->create();
 

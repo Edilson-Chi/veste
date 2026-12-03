@@ -14,13 +14,22 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * The outfit calendar (Mirror → Calendar tab): plan outfits for days and log what was worn.
+ */
 class CalendarController extends Controller
 {
+    /**
+     * Shows one month of the calendar with its outfits, events and forecast.
+     *
+     * The month comes from ?month=YYYY-MM and defaults to the current month.
+     */
     public function index(Request $request, CalendarWeather $weather): View
     {
         $user = $request->user();
         $monthParam = $request->query('month', now()->format('Y-m'));
 
+        // A badly formed ?month= falls back to this month instead of erroring.
         try {
             $currentDate = Carbon::createFromFormat('!Y-m', $monthParam)->startOfMonth();
         } catch (\Throwable) {
@@ -62,10 +71,13 @@ class CalendarController extends Controller
 
         $hasGoogleConnected = $user->googleAccount()->exists();
 
+        // Daily forecast for the user's city; empty if no city is set or the service is down.
         $forecast = $weather->forecast($user);
 
         return view('calendar', [
+            // The page only needs each day's short summary, e.g. "High 4°C · Rain".
             'forecast' => array_map(fn ($day) => $day['summary'], $forecast),
+            // The forecast's first day, in the city's own timezone.
             'forecastToday' => array_key_first($forecast) ?? now()->toDateString(),
             'currentDate' => $currentDate,
             'entries' => $entries,
@@ -77,8 +89,12 @@ class CalendarController extends Controller
         ]);
     }
 
+    /**
+     * Switches an entry between "planned" and "worn".
+     */
     public function toggleStatus(Request $request, CalendarEntry $calendarEntry): RedirectResponse
     {
+        // Only the owner may change their own calendar.
         abort_if($calendarEntry->user_id !== $request->user()->id, 403);
 
         $newStatus = $calendarEntry->status === EntryStatus::Logged
@@ -94,6 +110,12 @@ class CalendarController extends Controller
         return back()->with('status', $message);
     }
 
+    /**
+     * Plans or logs an outfit for a date.
+     *
+     * The outfit is either a saved Mirror outfit or a hand-picked list of pieces.
+     * Each user has at most one entry per date, so saving again replaces it.
+     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -108,6 +130,7 @@ class CalendarController extends Controller
         $user = $request->user();
 
         // Determine item IDs from either a selected Mirror Outfit or individual pieces
+        // Both lookups are limited to this user, so another user's ids are ignored.
         $itemIds = [];
         if (! empty($validated['outfit_id'])) {
             $outfit = Outfit::with('items')
@@ -124,6 +147,7 @@ class CalendarController extends Controller
 
         abort_if(empty($itemIds), 422, 'Select an outfit or at least one clothing item.');
 
+        // One entry per user per date: an existing entry is updated, otherwise one is created.
         $entry = CalendarEntry::updateOrCreate(
             [
                 'user_id' => $user->id,
@@ -153,6 +177,9 @@ class CalendarController extends Controller
         );
     }
 
+    /**
+     * Removes an outfit from the calendar. The outfit and pieces themselves are kept.
+     */
     public function destroy(Request $request, CalendarEntry $calendarEntry): RedirectResponse
     {
         abort_if($calendarEntry->user_id !== $request->user()->id, 403);

@@ -2,6 +2,8 @@
 
 use App\Models\User;
 
+// The "confirm your password" screen.
+
 test('confirm password screen can be rendered', function () {
     $user = User::factory()->create();
 

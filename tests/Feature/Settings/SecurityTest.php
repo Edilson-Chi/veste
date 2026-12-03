@@ -3,6 +3,8 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
+// Security settings: changing the password and confirming it takes effect.
+
 test('security page is displayed once the password is confirmed', function () {
     $user = User::factory()->create();
 

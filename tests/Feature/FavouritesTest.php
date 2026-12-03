@@ -4,6 +4,8 @@ use App\Models\ClothingItem;
 use App\Models\Outfit;
 use App\Models\User;
 
+// Favourites: the closet's favourites filter and the profile's favourite outfits view.
+
 test('the closet filter includes only owned favourites and respects search', function () {
     $user = User::factory()->create();
     $top = ClothingItem::factory()->for($user)->create(['name' => 'Favourite jacket']);

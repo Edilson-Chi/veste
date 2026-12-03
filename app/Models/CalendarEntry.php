@@ -36,13 +36,21 @@ class CalendarEntry extends Model
         ];
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * The user whose calendar this entry is on.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /** @return BelongsTo<Outfit, $this> */
+    /**
+     * The saved Mirror outfit this entry was made from, if any.
+     *
+     * @return BelongsTo<Outfit, $this>
+     */
     public function outfit(): BelongsTo
     {
         return $this->belongsTo(Outfit::class);

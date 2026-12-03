@@ -4,6 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Adds profile details to users: username, bio, avatar, forecast city and its coordinates,
+ * privacy setting and when the terms were accepted.
+ */
 return new class extends Migration
 {
     /**

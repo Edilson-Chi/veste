@@ -1,3 +1,7 @@
+{{--
+    Reset password: sets a new password using the token from the emailed link.
+    The x-data busy flag disables the button while the form is sending, so it cannot be sent twice.
+--}}
 <x-layouts.auth title="Reset password" :tabs="false" heading="Reset password"
     description="Please enter your new password below.">
     <form method="POST" action="{{ route('password.update') }}" novalidate class="grid gap-6"

@@ -5,6 +5,8 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 
+// Forgot and reset password: requesting the link, using a valid or invalid token, and the password policy.
+
 beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::resetPasswords());
 });

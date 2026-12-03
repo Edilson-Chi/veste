@@ -8,6 +8,9 @@ use App\Models\Outfit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
+// The outfit calendar: viewing a month, planning or logging an outfit, toggling worn,
+// deleting, and keeping each user's calendar private.
+
 uses(RefreshDatabase::class);
 
 test('guests are redirected from calendar routes', function () {

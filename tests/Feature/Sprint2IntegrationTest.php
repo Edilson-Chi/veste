@@ -5,6 +5,8 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
+// End-to-end Sprint 2 flow: an upload appears in the closet, search and suggestions, per user.
+
 beforeEach(function () {
     Storage::fake();
 });

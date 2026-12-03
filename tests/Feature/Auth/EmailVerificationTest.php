@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\Features;
 
+// Email verification: the prompt, valid and invalid verification links, and redirects.
+
 beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::emailVerification());
 });

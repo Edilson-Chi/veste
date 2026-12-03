@@ -13,6 +13,10 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\LoginRateLimiter;
 
+/**
+ * App-wide setup that runs on every request: login lockout, remember-me length,
+ * immutable dates, the password policy and safety for production databases.
+ */
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -20,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Fortify uses Veste's failure-only login lockout instead of its own.
         $this->app->bind(LoginRateLimiter::class, VesteLoginRateLimiter::class);
     }
 
@@ -51,8 +56,10 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureDefaults(): void
     {
+        // Dates cannot be changed by accident; every change returns a new date.
         Date::use(CarbonImmutable::class);
 
+        // Blocks commands like migrate:fresh that would wipe the production database.
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );

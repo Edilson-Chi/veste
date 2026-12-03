@@ -4,6 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * The pieces in each user's closet, with their photo paths and the starter piece
+ * they came from, if any. Indexed for listing a closet by category and date.
+ */
 return new class extends Migration
 {
     /**

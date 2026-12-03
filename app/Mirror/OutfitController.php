@@ -21,6 +21,11 @@ use Illuminate\Validation\ValidationException;
  */
 class OutfitController extends Controller
 {
+    /**
+     * Saves the canvas as a named outfit and returns it as JSON (201 Created).
+     *
+     * The outfit row and its piece placements are saved together in one transaction.
+     */
     public function store(SaveOutfitRequest $request): JsonResponse
     {
         /** @var User $user */
@@ -49,6 +54,9 @@ class OutfitController extends Controller
         ], 201);
     }
 
+    /**
+     * Deletes one of the user's saved outfits (204 No Content). Other users get a 403.
+     */
     public function destroy(Request $request, Outfit $outfit): Response
     {
         abort_unless($outfit->user_id === $request->user()?->id, 403);
@@ -71,6 +79,8 @@ class OutfitController extends Controller
     }
 
     /**
+     * One saved outfit in the shared format, plus its id and whether it has been worn.
+     *
      * @return array{id: int, name: string, is_worn: bool, items: list<array{clothing_id: int, x: float, y: float, width: float, height: float, z_index: int}>}
      */
     public static function present(Outfit $outfit): array
@@ -114,6 +124,8 @@ class OutfitController extends Controller
     }
 
     /**
+     * Turns the sent items into pivot rows keyed by piece id, rounded to 3 decimal places.
+     *
      * @param  list<array{clothing_id: int|string, x: int|float|string, y: int|float|string, width: int|float|string, height: int|float|string, z_index: int|string}>  $items
      * @return array<int, array{x: float, y: float, width: float, height: float, z_index: int}>
      */

@@ -13,6 +13,7 @@ import server
 
 
 class FakeCutter:
+    """Stands in for the real model: records each photo, returns fake PNG bytes, and fails for b"broken"."""
     def __init__(self):
         self.photos = []
 
@@ -24,6 +25,7 @@ class FakeCutter:
 
 
 class ServerTest(unittest.TestCase):
+    """Starts the real HTTP server on a free port with the fake cutter, then calls it."""
     @classmethod
     def setUpClass(cls):
         server.Handler.log_message = lambda *args: None

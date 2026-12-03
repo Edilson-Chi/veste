@@ -1,3 +1,6 @@
+{{--
+    Terms page, readable without signing in.
+--}}
 <x-layouts.legal title="Terms">
     <p>
         Veste is a student project that helps you organise your wardrobe and plan outfits. By creating an

@@ -7,6 +7,8 @@ use App\Models\StarterPiece;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Builds fake starter pieces for tests.
+ *
  * @extends Factory<StarterPiece>
  */
 class StarterPieceFactory extends Factory

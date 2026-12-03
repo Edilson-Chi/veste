@@ -1,10 +1,19 @@
+/*
+ * Veste's stylesheet, built by Tailwind CSS v4 through Vite (npm run build).
+ * Colours are defined once as variables below, with a light set in :root and a
+ * dark set in .dark, so every page switches theme together.
+ */
+
 @import 'tailwindcss';
 
+/* Files Tailwind scans for class names: the Blade views and Laravel's pagination links. */
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
+/* dark: classes apply inside an element with the .dark class (set by resources/js/app.js). */
 @custom-variant dark (&:is(.dark *));
 
+/* Design tokens: turns the variables below into Tailwind classes such as bg-primary and text-muted-foreground. */
 @theme {
     /* Veste color palette */
     --color-ivory: #f2f0e3;
@@ -71,6 +80,7 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Light theme colours (the default). */
 :root {
     /* Veste brand colors */
     --ivory: #f2f0e3;
@@ -138,6 +148,7 @@
     --sidebar-ring: #6b7a5e;
 }
 
+/* Dark theme colours, used when <html> has the .dark class. */
 .dark {
     /* Background and text */
     --background: #1a1a1a;
@@ -194,6 +205,7 @@
     --sidebar-ring: #c9ab6a;
 }
 
+/* Page-wide defaults: border colour, and the page background and text colour. */
 @layer base {
     * {
         @apply border-border;
@@ -221,6 +233,7 @@
     }
 }
 
+/* Only animates for users who have not asked their device to reduce motion. */
 @media (prefers-reduced-motion: no-preference) {
     .closet-item {
         animation: closet-item-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;

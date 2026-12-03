@@ -17,6 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class NormalizeIdentityInput
 {
+    /**
+     * Lower-cases the fields on POST, PUT, PATCH and DELETE requests; GET requests are left alone.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->isMethodSafe()) {

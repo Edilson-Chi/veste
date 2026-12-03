@@ -4,6 +4,8 @@ use App\Enums\ClothingCategory;
 use App\Models\ClothingItem;
 use App\Models\User;
 
+// The Mirror page: access rules, the empty-closet prompt, and the canvas script and component.
+
 test('no folder in public/ hides the /mirror page address', function () {
     expect(file_exists(public_path('mirror')))->toBeFalse();
 });

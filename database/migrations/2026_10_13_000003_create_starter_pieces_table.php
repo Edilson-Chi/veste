@@ -4,6 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Ready-made example pieces that can be added to any user's closet.
+ */
 return new class extends Migration
 {
     /**

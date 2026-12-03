@@ -1,3 +1,8 @@
+{{--
+    Edit dialog for one closet piece (name, colour, category), opened from its card.
+    The clothingEditor component (resources/js/app.js) saves it without reloading,
+    shows errors under each field, and closes when the backdrop is clicked.
+--}}
 @props(['item', 'categories'])
 
 <dialog x-ref="dialog" aria-labelledby="edit-title-{{ $item->id }}"
@@ -48,6 +53,7 @@
                 <p x-show="message" x-text="message" role="alert" class="font-body text-sm text-destructive"></p>
             </form>
             <div class="mt-6 flex items-center justify-end gap-3 border-t border-border pt-4">
+                {{-- Delete button, with a confirmation prompt first. --}}
                 <form method="POST" action="{{ route('clothing.destroy', $item) }}"
                     onsubmit="return window.confirm('Delete this piece from your closet? This cannot be undone.');">
                     @csrf

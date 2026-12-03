@@ -5,6 +5,9 @@ namespace App\Concerns;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rules\Password;
 
+/**
+ * Shared password rules, used by sign-up, password reset and the change-password form.
+ */
 trait PasswordValidationRules
 {
     /**
@@ -14,6 +17,7 @@ trait PasswordValidationRules
      */
     protected function passwordRules(bool $confirmed = true): array
     {
+        // Password::default() is the strength rule set in AppServiceProvider.
         $rules = ['required', 'string', Password::default()];
 
         return $confirmed ? [...$rules, 'confirmed'] : $rules;

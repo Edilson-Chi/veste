@@ -2,6 +2,8 @@
 
 use App\Models\User;
 
+// Smoke tests that key Blade pages render their content, choices and errors.
+
 test('home preserves its content as a server rendered view', function () {
     $this->get(route('home'))
         ->assertOk()

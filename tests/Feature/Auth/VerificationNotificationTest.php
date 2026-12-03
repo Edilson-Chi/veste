@@ -5,6 +5,8 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 
+// Resending the verification email.
+
 beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::emailVerification());
 });

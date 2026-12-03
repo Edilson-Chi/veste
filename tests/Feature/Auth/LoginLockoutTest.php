@@ -3,6 +3,9 @@
 use App\Models\User;
 use Illuminate\Testing\TestResponse;
 
+// Login lockout (FR010-LS010): 5 failures lock the email and IP pair for 15 minutes,
+// a success resets the count, and successful logins never lock anyone out.
+
 /**
  * Submit the login form with a wrong password the given number of times.
  */

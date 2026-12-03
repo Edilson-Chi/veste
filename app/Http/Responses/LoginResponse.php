@@ -5,6 +5,9 @@ namespace App\Http\Responses;
 use Illuminate\Http\Request;
 use Laravel\Fortify\Http\Responses\LoginResponse as FortifyLoginResponse;
 
+/**
+ * What happens after a successful login: a "Welcome back" toast, then Fortify's usual redirect.
+ */
 class LoginResponse extends FortifyLoginResponse
 {
     /**

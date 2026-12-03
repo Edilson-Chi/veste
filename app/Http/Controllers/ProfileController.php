@@ -8,16 +8,27 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+/**
+ * The user's profile page: closet stats and their saved looks.
+ */
 class ProfileController extends Controller
 {
+    /**
+     * Marks or unmarks a saved outfit (look) as a favourite.
+     */
     public function favourite(Request $request, Outfit $outfit): RedirectResponse
     {
+        // Only the outfit's owner can favourite it.
         abort_unless($outfit->user_id === $request->user()->id, 403);
         $outfit->update($request->validate(['is_favourite' => ['required', 'boolean']]));
 
+        // Returns to the same view, keeping the "favourites only" filter if it was on.
         return to_route('profile.show', $request->boolean('favourites') ? ['favourites' => 1] : []);
     }
 
+    /**
+     * Shows the profile page with piece and look counts, top colour and category, and saved looks.
+     */
     public function show(Request $request): View
     {
         $user = $request->user();
@@ -31,6 +42,7 @@ class ProfileController extends Controller
             ->get();
 
         // Count clothing items by colour.
+        // Colours are trimmed and lower-cased so "Black" and "black " count as one.
         $colourCounts = $user->clothingItems()
             ->selectRaw('LOWER(TRIM(colour)) as colour_name')
             ->selectRaw('COUNT(*) as total')
@@ -72,6 +84,7 @@ class ProfileController extends Controller
             'piecesCount' => $piecesCount,
             'looksCount' => $looksCount,
             'pieces' => $pieces,
+            // Saved looks, favourites first, 12 per page; ?favourites=1 shows only favourites.
             'outfits' => $user->outfits()->when($request->boolean('favourites'), fn ($query) => $query->where('is_favourite', true))
                 ->with('items')->orderByDesc('is_favourite')->latest('id')->paginate(12)->withQueryString(),
             'topColour' => $topColour,

@@ -14,9 +14,12 @@ use RuntimeException;
  */
 class BackgroundRemover
 {
+    /** The first 8 bytes of every PNG file, used to check the reply really is an image. */
     private const PNG_SIGNATURE = "\x89PNG\r\n\x1a\n";
 
     /**
+     * Sends the photo's bytes to the service and returns the cut-out.
+     *
      * @param  string  $photo  the original photo's bytes
      * @return string the cut-out as PNG bytes
      *

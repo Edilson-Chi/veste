@@ -24,6 +24,7 @@ waiting on an upload; the server checks again and has the final word.
             <div class="grid gap-1.5">
                 <label for="image" class="font-label text-xs font-bold tracking-[0.2em] uppercase">Photo</label>
 
+                {{-- The big clickable box: shows a preview once a valid photo is chosen. --}}
                 <label for="image"
                     class="flex aspect-square w-full max-w-xs cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-input bg-muted/40 hover:bg-accent/40"
                     x-bind:class="error && 'border-destructive'">
@@ -45,6 +46,7 @@ waiting on an upload; the server checks again and has the final word.
                 </p>
             </div>
 
+            {{-- The piece's details, checked again by StoreClothingItemRequest. --}}
             <x-field name="name" label="Name" autocomplete="off" hint="For example, Linen shirt." />
 
             <x-field name="colour" label="Colour" autocomplete="off" hint="The main colour, for example Navy." />

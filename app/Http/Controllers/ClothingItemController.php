@@ -15,6 +15,9 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
+/**
+ * The user's closet: listing, adding, editing, favouriting and deleting clothing pieces.
+ */
 class ClothingItemController extends Controller
 {
     /**
@@ -30,14 +33,17 @@ class ClothingItemController extends Controller
         $category = $filters['category'] ?? '';
 
         $query = $request->user()->clothingItems();
+        // Starter pieces are hidden when the user turned them off in Preferences.
         if ($request->user()->settings?->show_starter_pieces === false) {
             $query->whereNull('starter_piece_id');
         }
+        // Checked before the filters, so the page can tell "empty closet" apart from "no matches".
         $hasItems = $query->exists();
         if ($request->boolean('favourites')) {
             $query->where('is_favourite', true);
         }
 
+        // Each word of the search must appear in the name, category or colour.
         foreach (preg_split('/\s+/', $search, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $term) {
             $query->where(function ($query) use ($term) {
                 $query->whereLike('name', '%'.$term.'%')
@@ -80,6 +86,7 @@ class ClothingItemController extends Controller
     {
         $user = $request->user();
 
+        // Each user's photos go in their own folder; rescue() turns a storage error into false.
         $path = rescue(fn () => Storage::putFile("closets/{$user->id}", $request->file('image')), false);
 
         if (! $path) {
@@ -117,6 +124,12 @@ class ClothingItemController extends Controller
         ]);
     }
 
+    /**
+     * Saves edits to a piece's name, colour and category from the closet's edit dialog.
+     *
+     * Returns JSON with the page to go to next; the success toast is kept in the
+     * session so it shows after that page loads.
+     */
     public function update(Request $request, ClothingItem $clothingItem): JsonResponse
     {
         Gate::authorize('update', $clothingItem);
@@ -137,6 +150,9 @@ class ClothingItemController extends Controller
         return response()->json(['redirect' => route('closet')]);
     }
 
+    /**
+     * Marks or unmarks a piece as a favourite (the heart icon in the closet).
+     */
     public function favourite(Request $request, ClothingItem $clothingItem): RedirectResponse
     {
         Gate::authorize('update', $clothingItem);
@@ -145,11 +161,15 @@ class ClothingItemController extends Controller
         return back();
     }
 
+    /**
+     * Deletes a piece and its photo files.
+     */
     public function destroy(ClothingItem $clothingItem): RedirectResponse
     {
         Gate::authorize('delete', $clothingItem);
 
         $name = $clothingItem->name;
+        // Both the cropped image and the original photo, without empty or repeated paths.
         $paths = array_values(array_unique(array_filter([
             $clothingItem->image_path,
             $clothingItem->source_photo_path,
@@ -157,6 +177,7 @@ class ClothingItemController extends Controller
 
         $clothingItem->delete();
 
+        // The row is already gone, so a file that fails to delete does not stop the user.
         if ($paths !== []) {
             rescue(fn () => Storage::delete($paths));
         }
@@ -165,6 +186,9 @@ class ClothingItemController extends Controller
             ->with('toast', ['type' => 'success', 'message' => __('Deleted :name from your closet.', ['name' => $name])]);
     }
 
+    /**
+     * Sends the user back to the Add form, with their typed details kept and an error toast.
+     */
     private function uploadFailed(): RedirectResponse
     {
         return to_route('clothing.create')

@@ -2,6 +2,8 @@
 
 use App\Models\User;
 
+// Profile settings: updating details and deleting the account with the password.
+
 test('profile page is displayed', function () {
     $user = User::factory()->create();
 

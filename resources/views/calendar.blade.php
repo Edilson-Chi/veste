@@ -1,4 +1,5 @@
 @php
+    // The month's entries and events as plain arrays keyed by date, for the vesteCalendar component below.
     // Format entries for Alpine.js with resolved image URLs
     $entriesJson = $entries->map(
         fn($entry) => [
@@ -31,6 +32,11 @@
     );
 @endphp
 
+{{--
+    Calendar page (Mirror → Calendar): a month grid where each day can have one
+    planned or worn outfit, the day's forecast, Google Calendar connection, and
+    the five most recent worn outfits. Data comes from CalendarController::index().
+--}}
 <x-layouts.app title="Calendar">
     <div x-data="vesteCalendar({{ $entriesJson->toJson() }}, {{ $eventsJson->toJson() }}, {{ Js::from($forecast) }}, '{{ $forecastToday }}')" class="mx-auto max-w-lg">
 
@@ -132,6 +138,7 @@
                     $gridEnd = $currentDate->copy()->endOfMonth()->endOfWeek(\Carbon\CarbonInterface::SUNDAY);
                 @endphp
 
+                {{-- One cell per day, Monday to Sunday, including days from the months either side to fill whole weeks. --}}
                 @for ($day = $gridStart->copy(); $day->lte($gridEnd); $day->addDay())
                     @php
                         $dateKey = $day->format('Y-m-d');
@@ -296,6 +303,11 @@
 
     </div>
 
+    {{--
+        vesteCalendar: the Alpine component behind this page. It keeps the selected
+        date, shows that day's entry or the planning form, and pre-fills the outfit
+        name with the day's first event title.
+    --}}
     <script>
         function vesteCalendar(entries, events, forecast, today) {
             return {

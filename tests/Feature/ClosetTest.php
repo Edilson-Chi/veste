@@ -3,6 +3,8 @@
 use App\Models\ClothingItem;
 use App\Models\User;
 
+// The Closet page: access rules, email verification switch, and search and category filters.
+
 test('guests are redirected to the login page', function () {
     $this->get(route('closet'))->assertRedirect(route('login'));
 });

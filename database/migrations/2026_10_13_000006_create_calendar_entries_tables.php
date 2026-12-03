@@ -4,6 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Outfits planned or logged on the calendar (one per user per day), and the pieces in each, in order.
+ */
 return new class extends Migration
 {
     /**

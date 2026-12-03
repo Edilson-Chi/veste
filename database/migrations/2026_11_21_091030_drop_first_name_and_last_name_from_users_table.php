@@ -4,6 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Removes the separate first and last name columns; the single name column is used instead.
+ */
 return new class extends Migration
 {
     /**

@@ -1,3 +1,6 @@
+{{--
+    Appearance settings: Light, Dark or System theme for this device.
+--}}
 <x-layouts.settings title="Appearance" description="Choose how Veste looks on this device.">
     {{-- The `appearance` component (resources/js/app.js) saves the choice and applies it at once. --}}
     <div x-data="appearance()" role="radiogroup" aria-label="Colour theme"

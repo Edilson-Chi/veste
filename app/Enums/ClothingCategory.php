@@ -2,6 +2,11 @@
 
 namespace App\Enums;
 
+/**
+ * The kinds of clothing a user can add to their closet.
+ *
+ * The string value is what is saved in the clothing_items.category column.
+ */
 enum ClothingCategory: string
 {
     case Tops = 'tops';

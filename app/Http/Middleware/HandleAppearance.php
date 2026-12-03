@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Shares the user's light/dark/system theme choice (from the "appearance" cookie) with every view.
+ */
 class HandleAppearance
 {
     /**

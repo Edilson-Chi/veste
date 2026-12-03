@@ -3,6 +3,9 @@
 use App\Models\User;
 use Laravel\Fortify\Features;
 
+// Logging in: case-insensitive email, returning to the page the user wanted,
+// one message for any wrong details, and the "Keep me logged in" cookie.
+
 test('users can log in from the landing page and are welcomed back in their closet', function () {
     $user = User::factory()->create();
 

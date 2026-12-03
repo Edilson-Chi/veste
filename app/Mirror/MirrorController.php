@@ -19,15 +19,21 @@ use Throwable;
  * Mirror page (VSEPG6-84, VSEPG6-85): the signed-in user's clothing next to a
  * canvas where pieces are added, dragged, resized, layered and removed.
  *
- * All placement happens in the browser (public/js/mirror.js). The page
- * exports the outfit in the shared Sprint 2 format, which the outfit
- * save/load endpoints (VSEPG6-86) accept, so it needs no backend of its own.
+ * All placement happens in the browser (public/js/mirror.js). Outfits are
+ * saved in the shared Sprint 2 format through OutfitController, and photos
+ * are shown with their background removed (bg remover, see cutout()).
  */
 class MirrorController extends Controller
 {
     /** bg remover: where cut-outs are kept, on the app's private disk. */
     public const CUTOUT_FOLDER = 'mirror-cutouts';
 
+    /**
+     * Shows the Mirror page with the user's pieces (sorted by category, then name) and saved outfits.
+     *
+     * With ?suggestion=1,2,3 (from Suggestions or Surprise me) those pieces start on the canvas.
+     * If any of them no longer exists, the user goes back to Suggestions with a message.
+     */
     public function show(Request $request): View|RedirectResponse
     {
         /** @var User $user */
@@ -48,6 +54,7 @@ class MirrorController extends Controller
         $suggestion = [];
         if ($request->has('suggestion')) {
             $ids = $request->query('suggestion');
+            // Only 2 to 6 comma-separated numbers are accepted.
             if (is_string($ids) && preg_match('/^\d{1,19}(,\d{1,19}){1,5}$/D', $ids)) {
                 $suggestion = array_map('intval', explode(',', $ids));
             }

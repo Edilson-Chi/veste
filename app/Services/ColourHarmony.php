@@ -8,11 +8,13 @@ namespace App\Services;
  */
 class ColourHarmony
 {
+    /** Colours that go with anything. */
     private const NEUTRALS = [
         'black', 'white', 'grey', 'gray',
         'beige', 'cream', 'brown', 'navy',
     ];
 
+    /** Non-neutral colours and the colours each one is known to match (checked both ways). */
     private const PAIRS = [
         'blue' => ['white', 'beige', 'brown'],
         'red' => ['black', 'white', 'navy'],
@@ -44,6 +46,9 @@ class ColourHarmony
         return 0;
     }
 
+    /**
+     * Whether two colours can be worn together, i.e. they do not clash.
+     */
     public function goTogether(string $first, string $second): bool
     {
         return $this->score($first, $second) > 0;

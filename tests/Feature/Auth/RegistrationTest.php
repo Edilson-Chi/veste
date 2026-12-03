@@ -3,6 +3,9 @@
 use App\Models\User;
 use Laravel\Fortify\Features;
 
+// Signing up: the saved account, lower-cased email and username, name rules,
+// error messages under the right fields, and duplicate emails.
+
 beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::registration());
 });

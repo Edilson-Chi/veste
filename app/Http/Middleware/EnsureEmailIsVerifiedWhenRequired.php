@@ -14,6 +14,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureEmailIsVerifiedWhenRequired extends EnsureEmailIsVerified
 {
+    /**
+     * Lets the request through when verification is switched off; otherwise uses Laravel's check.
+     */
     public function handle($request, Closure $next, $redirectToRoute = null): Response
     {
         if (! config('veste.require_email_verification')) {

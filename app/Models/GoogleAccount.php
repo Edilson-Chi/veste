@@ -47,7 +47,11 @@ class GoogleAccount extends Model
         ];
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * The Veste user this Google account is connected to.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

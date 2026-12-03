@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Builds fake connected Google accounts for tests.
+ *
  * @extends Factory<GoogleAccount>
  */
 class GoogleAccountFactory extends Factory

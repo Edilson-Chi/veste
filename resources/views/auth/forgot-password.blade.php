@@ -1,3 +1,7 @@
+{{--
+    Forgot password: emails a reset link to the address entered.
+    The x-data busy flag disables the button while the form is sending, so it cannot be sent twice.
+--}}
 <x-layouts.auth title="Forgot password" :tabs="false" heading="Forgot password"
     description="Enter your email to receive a password reset link.">
     @if (session('status'))

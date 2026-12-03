@@ -4,6 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * One row of preferences per user (starter pieces, suggestions and reminders).
+ */
 return new class extends Migration
 {
     /**

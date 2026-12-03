@@ -5,6 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Saved outfits and, in outfit_items, where each piece sits on the Mirror canvas.
+ * Outfit names are unique per user, ignoring letter case.
+ */
 return new class extends Migration
 {
     /**

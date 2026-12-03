@@ -10,6 +10,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /** An outfit in the shared Sprint 2 format. */
+// Saving and deleting Mirror outfits: validation, ownership checks and the shared Sprint 2 format.
+
 function sharedOutfit(string $name, ClothingItem ...$items): array
 {
     return [

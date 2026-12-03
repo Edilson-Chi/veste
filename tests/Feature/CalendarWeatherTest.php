@@ -3,6 +3,8 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 
+// Forecasts from Open-Meteo (faked with Http::fake): city changes, caching, old city labels and outages.
+
 test('a city selection changes the forecast and cached forecasts survive repeat visits', function () {
     $user = User::factory()->create(['username' => 'wardrobeuser']);
     Http::fakeSequence()->push(['results' => [

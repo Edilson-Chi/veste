@@ -19,8 +19,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * The Profile settings page: name, email, forecast city and account deletion.
+ */
 class ProfileController extends Controller
 {
+    /**
+     * Searches city names for the forecast-city picker (GET ?q=...).
+     *
+     * Returns a 503 error with a message when the city service cannot be reached.
+     */
     public function cities(Request $request, CalendarWeather $weather): JsonResponse
     {
         $query = $request->validate(['q' => ['required', 'string', 'min:2', 'max:120']])['q'];
@@ -48,11 +56,14 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         $user->fill($request->validated());
+        // Saved coordinates are cleared when the city is removed, or changed by typing
+        // instead of picking from the list; the forecast then looks the city up by name.
         if (! $user->location_label || ($user->isDirty('location_label') && ! $request->filled('latitude'))) {
             $user->latitude = null;
             $user->longitude = null;
         }
 
+        // A new email address has to be verified again.
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }
@@ -70,8 +81,11 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        // Photo files are deleted first. If any file cannot be removed, the account is
+        // kept and a 503 asks the user to retry, so no private photo is left behind.
         foreach ($user->clothingItems()->lazyById() as $item) {
             $paths = [MirrorController::cutoutPath($item), $item->source_photo_path];
+            // Starter piece images are shared by all users, so only the user's own uploads are deleted.
             if ($item->starter_piece_id === null) {
                 $paths[] = $item->image_path;
             }
@@ -81,12 +95,15 @@ class ProfileController extends Controller
             abort_unless(Storage::delete($user->avatar_path), 503, 'Avatar removal failed. Please retry.');
         }
 
+        // Any password-reset token is removed, the user is signed out and the account deleted
+        // together; the database removes their closet, outfits and calendar with it.
         DB::transaction(function () use ($user) {
             Password::broker()->deleteToken($user);
             Auth::logout();
             $user->delete();
         });
 
+        // The old session is ended so it cannot be reused.
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

@@ -6,11 +6,19 @@ use App\Enums\ClothingCategory;
 use App\Models\ClothingItem;
 use App\Models\UserSettings;
 
+/**
+ * Builds outfit suggestions from every combination of a user's own pieces.
+ *
+ * Each combination is scored by how well its colours go together, then sorted so
+ * weather-suitable layers come first when a forecast is given.
+ */
 class OutfitSuggestionService
 {
     public function __construct(private ColourHarmony $harmony) {}
 
     /**
+     * Returns the best outfits for a user, up to $limit, as plain arrays for the page and JSON.
+     *
      * @param  array{temperature: int, wet: bool, summary: string}|null  $weather
      * @return list<array{
      *     score: int,
@@ -37,6 +45,7 @@ class OutfitSuggestionService
 
         $suggestions = [];
 
+        // Top + bottoms, on their own, with each pair of shoes, and with each jacket.
         foreach ($tops as $top) {
             foreach ($bottoms as $bottom) {
                 $this->addSuggestion($suggestions, [$top, $bottom]);
@@ -51,6 +60,7 @@ class OutfitSuggestionService
             }
         }
 
+        // Dress + shoes, plus a jacket when it is cold (under 15°C) or wet.
         foreach ($dresses as $dress) {
             foreach ($shoes as $shoe) {
                 $this->addSuggestion($suggestions, [$dress, $shoe]);
@@ -62,7 +72,9 @@ class OutfitSuggestionService
             }
         }
 
+        // Colour matching is on unless the user turned it off in Preferences.
         $matchColours = UserSettings::where('user_id', $userId)->value('colour_matched_suggestions') ?? true;
+        // Outfits with a jacket move up on cold or wet days and down on warm days (22°C+).
         $layerWeight = 0;
         if ($weather !== null) {
             $layerWeight = match (true) {
@@ -76,6 +88,7 @@ class OutfitSuggestionService
             $suggestion['weather_priority'] = $hasLayer ? $layerWeight : 0;
         }
         unset($suggestion);
+        // Sorted by weather first, then colour score, then a fixed tie-breaker so the order is stable.
         usort(
             $suggestions,
             fn ($a, $b) => ($b['weather_priority'] <=> $a['weather_priority'])
@@ -93,6 +106,8 @@ class OutfitSuggestionService
     }
 
     /**
+     * Scores one combination of pieces by colour and adds it to the list.
+     *
      * @param array<int, array{
      *     key: string,
      *     score: int,
@@ -118,6 +133,7 @@ class OutfitSuggestionService
             }
         }
 
+        // The sorted piece ids form a key used as the final tie-breaker.
         $ids = array_map(fn ($item) => $item->id, $items);
         sort($ids);
 

@@ -1,3 +1,6 @@
+{{--
+    One of the Log in / Sign up tabs at the top of the auth card; the current page is highlighted.
+--}}
 @props(['href', 'active' => false])
 
 <a href="{{ $href }}" @if ($active) aria-current="page" @endif

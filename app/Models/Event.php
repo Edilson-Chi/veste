@@ -53,13 +53,21 @@ class Event extends Model
         ];
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * The user who owns this event.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /** @return BelongsTo<Outfit, $this> */
+    /**
+     * The outfit planned for this event, if any.
+     *
+     * @return BelongsTo<Outfit, $this>
+     */
     public function outfit(): BelongsTo
     {
         return $this->belongsTo(Outfit::class);

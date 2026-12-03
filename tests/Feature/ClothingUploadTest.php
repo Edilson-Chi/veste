@@ -6,6 +6,9 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
+// The Add page: uploading a JPG/PNG up to 10 MB, refusing other files, validation
+// messages, storage and database failures, and private image access.
+
 beforeEach(function () {
     Storage::fake();
 });

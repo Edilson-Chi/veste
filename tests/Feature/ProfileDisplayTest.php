@@ -6,6 +6,8 @@ use App\Models\Outfit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
+// The profile page: access, wardrobe statistics, and showing only the user's own pieces.
+
 uses(RefreshDatabase::class);
 
 test('guests cannot view the profile', function () {

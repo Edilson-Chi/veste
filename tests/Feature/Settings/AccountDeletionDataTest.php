@@ -13,6 +13,9 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
+// Database rules: deleting an account removes the user's data, default settings,
+// case-insensitive outfit names, and one calendar entry per day.
+
 test('deleting an account removes the closet, outfits, calendar and integrations but keeps the shared starter catalogue', function () {
     Storage::fake();
     $user = User::factory()->create(['avatar_path' => 'avatars/test.png']);

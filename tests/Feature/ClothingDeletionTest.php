@@ -4,6 +4,8 @@ use App\Models\ClothingItem;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 
+// Deleting a piece: owners only, photo files removed, and the confirm prompt on cards.
+
 beforeEach(function () {
     Storage::fake();
 });

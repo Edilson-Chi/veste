@@ -1,7 +1,14 @@
+{{--
+    Outfit suggestions page (Mirror → Suggestions): combinations built from the
+    user's closet, with today's forecast when a city is set. Each card's
+    "Try in Mirror" link opens those pieces on the Mirror canvas.
+    Data comes from OutfitSuggestionController.
+--}}
 <x-layouts.app title="Outfit Suggestions">
     <header class="mx-auto max-w-3xl space-y-3 text-center">
         <h1 class="font-display text-5xl font-medium">Outfit suggestions</h1>
         <x-mirror-navigation />
+        {{-- Today's forecast, or a note when the city is set but the forecast could not be loaded. --}}
         @if ($forecast)
             <p>{{ $forecast }} <a class="text-sm underline" href="https://open-meteo.com/">Open-Meteo</a></p>
         @elseif ($weather_enabled && auth()->user()->location_label)
@@ -15,6 +22,7 @@
         </nav>
     </header>
 
+    {{-- With too few pieces for any outfit, a prompt to add more is shown instead. --}}
     @if (empty($suggestions))
         <section class="mx-auto mt-12 max-w-xl space-y-3 rounded-md border border-dashed border-border p-8 text-center">
             <h2 class="font-display text-3xl">Build your first combination</h2>
@@ -29,6 +37,7 @@
                     <ul class="grid grid-cols-2 gap-3">
                         @foreach ($suggestion['items'] as $item)
                             <li class="min-w-0">
+                                {{-- The photo, or the category name when there is no photo or it fails to load. --}}
                                 <div class="flex aspect-square items-center justify-center rounded-sm bg-muted">
                                     @if ($item['image_url'])
                                         <img src="{{ $item['image_url'] }}" alt="{{ $item['name'] }}" loading="lazy"

@@ -7,6 +7,8 @@ use App\Services\OutfitSuggestionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 
+// Outfit suggestions: colour-compatible combinations, limits, no duplicates, privacy and weather matching.
+
 uses(RefreshDatabase::class);
 
 function createSuggestionItem(

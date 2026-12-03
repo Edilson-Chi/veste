@@ -8,6 +8,8 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 
+// bg remover client (BackgroundRemover): what it sends to the rembg service and how it handles bad replies.
+
 function mirrorPng(): string
 {
     return "\x89PNG\r\n\x1a\nrest-of-file";

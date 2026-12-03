@@ -1,3 +1,6 @@
+{{--
+    An underlined inline link in the Veste style.
+--}}
 @props(['href'])
 
 <a href="{{ $href }}"

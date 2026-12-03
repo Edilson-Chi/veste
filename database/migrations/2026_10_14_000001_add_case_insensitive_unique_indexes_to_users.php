@@ -3,6 +3,9 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Makes email and username unique regardless of letter case, at the database level.
+ */
 return new class extends Migration
 {
     /**

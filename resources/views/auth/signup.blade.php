@@ -1,3 +1,7 @@
+{{--
+    Sign up page: name, username, email, password with a live checklist, and the Terms checkbox.
+    The server (CreateNewUser) repeats every check.
+--}}
 <x-layouts.auth title="Sign up">
     <h1 class="sr-only">Create your Veste account</h1>
 

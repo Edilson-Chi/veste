@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Builds fake saved outfits for tests.
+ *
  * @extends Factory<Outfit>
  */
 class OutfitFactory extends Factory

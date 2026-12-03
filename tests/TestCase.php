@@ -5,6 +5,8 @@ namespace Tests;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Laravel\Fortify\Features;
 
+// Base class for every test.
+
 abstract class TestCase extends BaseTestCase
 {
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void

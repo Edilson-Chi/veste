@@ -21,13 +21,16 @@ cutter = None
 
 
 class Handler(BaseHTTPRequestHandler):
+    """Answers each HTTP request; one runs per request, on its own thread."""
     def do_GET(self):
+        """GET /health answers "ok" so callers can check the service is up; other paths are 404."""
         if self.path == "/health":
             self.reply(200, b"ok", "text/plain")
         else:
             self.reply(404, b"not found", "text/plain")
 
     def do_POST(self):
+        """POST /remove: reads the photo bytes, cuts out the clothing and replies with a PNG."""
         if self.path != "/remove":
             self.reply(404, b"not found", "text/plain")
             return
@@ -50,6 +53,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, png, "image/png")
 
     def reply(self, status, body, content_type):
+        """Sends one complete response with the given status, body and content type."""
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -58,6 +62,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    """Loads the model once, then serves requests until the process is stopped."""
     global cutter
     import cutout
 

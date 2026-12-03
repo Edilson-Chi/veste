@@ -68,7 +68,7 @@ Git author is shown as recorded in the repository.
 | 2026-10-15 | not yet committed                                                                            | n/a                    | Login and sign up: backend, front end and tests (see 2.4).                                                                                             | Tadi, AI-assisted (Claude) |
 | 2026-10-16 | not yet committed                                                                            | n/a                    | Port of the whole front end from React and Inertia to Blade and Alpine.js (see 2.5).                                                                   | Tadi, AI-assisted (Claude) |
 
-> Authors: commits by "BiggBoss" (`edilsonchi4@gmail.com`) are Edilson Chi's, the repository owner. Tadi's commits are the ones authored "Tadiwanashe Munyanyi". Work goes on feature branches and reaches `main` by pull request, never by direct commit.
+> Authors: commits by "BiggBoss" are Edilson Chi's, the repository owner. Tadi's commits are the ones authored "Tadiwanashe Munyanyi". Work goes on feature branches and reaches `main` by pull request, never by direct commit.
 
 ### 2.3 What commit `7cba9bc` contains (written 2026-10-13 with Claude)
 

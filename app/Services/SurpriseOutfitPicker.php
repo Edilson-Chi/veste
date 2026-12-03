@@ -17,6 +17,7 @@ use Illuminate\Support\Collection;
  */
 class SurpriseOutfitPicker
 {
+    /** How many random outfits are tried before settling for the least clashing one. */
     private const ATTEMPTS = 200;
 
     public function __construct(private ColourHarmony $harmony) {}
@@ -31,9 +32,11 @@ class SurpriseOutfitPicker
         $best = [];
         $bestClashes = PHP_INT_MAX;
 
+        // Random outfits are tried until one has no clashes, keeping the best so far.
         for ($attempt = 0; $attempt < self::ATTEMPTS; $attempt++) {
             $outfit = $this->randomOutfit($byCategory);
 
+            // No outfit possible at all: the closet is missing shoes or a base.
             if ($outfit === []) {
                 return [];
             }
@@ -53,6 +56,8 @@ class SurpriseOutfitPicker
     }
 
     /**
+     * Builds one random outfit: a base (top and bottoms, or a dress), shoes and sometimes a jacket.
+     *
      * @param  Collection<array-key, Collection<int, ClothingItem>>  $byCategory
      * @return list<ClothingItem>
      */
@@ -63,6 +68,7 @@ class SurpriseOutfitPicker
         $bottom = $this->random($byCategory, ClothingCategory::Bottoms);
         $dress = $this->random($byCategory, ClothingCategory::Dresses);
 
+        // The possible bases this closet can make right now.
         $bases = array_values(array_filter([
             $top && $bottom ? [$top, $bottom] : null,
             $dress ? [$dress] : null,
@@ -74,6 +80,7 @@ class SurpriseOutfitPicker
 
         $outfit = [...$bases[array_rand($bases)], $shoes];
 
+        // A jacket is added about half the time, when the closet has one.
         if (random_int(0, 1) === 1 && $jacket = $this->random($byCategory, ClothingCategory::Outerwear)) {
             $outfit[] = $jacket;
         }
@@ -81,7 +88,11 @@ class SurpriseOutfitPicker
         return $outfit;
     }
 
-    /** @param  list<ClothingItem>  $outfit */
+    /**
+     * Counts the pairs of pieces in the outfit whose colours clash.
+     *
+     * @param  list<ClothingItem>  $outfit
+     */
     private function clashes(array $outfit): int
     {
         $clashes = 0;
@@ -95,7 +106,11 @@ class SurpriseOutfitPicker
         return $clashes;
     }
 
-    /** @param  Collection<array-key, Collection<int, ClothingItem>>  $byCategory */
+    /**
+     * Returns a random piece from one category, or null if the closet has none.
+     *
+     * @param  Collection<array-key, Collection<int, ClothingItem>>  $byCategory
+     */
     private function random(Collection $byCategory, ClothingCategory $category): ?ClothingItem
     {
         return $byCategory->get($category->value)?->random();

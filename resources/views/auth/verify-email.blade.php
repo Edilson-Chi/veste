@@ -1,3 +1,6 @@
+{{--
+    Shown to users who still need to verify their email, with a button to resend the link.
+--}}
 <x-layouts.auth title="Email verification" :tabs="false" heading="Verify your email"
     description="Please verify your email address by clicking the link we just emailed to you.">
     @if (session('status') === 'verification-link-sent')

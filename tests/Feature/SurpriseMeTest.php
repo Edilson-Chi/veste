@@ -4,6 +4,8 @@ use App\Enums\ClothingCategory;
 use App\Models\ClothingItem;
 use App\Models\User;
 
+// Surprise me: random complete outfits from the user's own closet, and the small-closet message.
+
 function piece(User $user, ClothingCategory $category, string $name, string $colour = 'Black'): ClothingItem
 {
     return ClothingItem::factory()->for($user)->inCategory($category)->create(['name' => $name, 'colour' => $colour]);

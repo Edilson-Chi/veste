@@ -1,4 +1,10 @@
+{{--
+    Closet page: the user's pieces as a grid, with All/Favourites tabs, search and a
+    category filter. Each card opens the edit dialog, toggles the favourite heart
+    or deletes the piece. Data comes from ClothingItemController::index().
+--}}
 <x-layouts.app title="Closet">
+    {{-- Heading with the user's first name, piece count and the Surprise me button. --}}
     <div class="flex flex-col items-center gap-3 text-center">
         <h1 class="font-display text-5xl font-medium">{{ str(auth()->user()->name)->trim()->before(' ') }}'s Closet</h1>
         <p class="font-label text-xs tracking-[0.2em] text-muted-foreground uppercase">
@@ -8,6 +14,7 @@
             <span aria-hidden="true">✦</span> Surprise me</a>
     </div>
 
+    {{-- The current search and category are kept when switching between All and Favourites. --}}
     @php
         $onlyFavourites = request()->boolean('favourites');
         $filters = array_filter(['search' => $search, 'category' => $categoryFilter], fn ($value) => $value !== '');
@@ -19,6 +26,7 @@
             class="border-b-2 border-transparent px-1 py-2 aria-[current=page]:border-foreground aria-[current=page]:font-semibold"><span aria-hidden="true">♡</span> Favourites</a>
     </nav>
 
+    {{-- Search box and category filter; choosing a category submits the form straight away. --}}
     <form method="GET" action="{{ route('closet') }}" class="mx-auto mt-4 flex max-w-2xl items-center gap-4"
         role="search" aria-label="Search your closet">
         <div class="flex min-w-0 flex-1 items-center border-b border-input focus-within:border-foreground">
@@ -67,6 +75,7 @@
         @endif
     </form>
 
+    {{-- Three states: an empty closet, no pieces matching the filters, or the grid of pieces. --}}
     @if (!$hasItems)
         <div class="mx-auto mt-6 flex max-w-xl flex-col items-center gap-3 text-center">
             <p class="font-body text-2xl">Your closet is empty</p>
@@ -98,6 +107,7 @@
                             class="font-body text-lg text-left hover:underline">{{ $item->name }}</button>
                         <p class="font-label text-xs tracking-[0.2em] text-muted-foreground uppercase">
                             {{ $item->colour }} · {{ $item->category->value }}</p>
+                        {{-- Heart button: sends the opposite of the current favourite value. --}}
                         <form method="POST" action="{{ route('clothing.favourite', $item) }}">
                             @csrf
                             @method('PATCH')
@@ -112,6 +122,7 @@
                                 </svg>
                             </button>
                         </form>
+                        {{-- Delete button, with a confirmation prompt first. --}}
                         <form method="POST" action="{{ route('clothing.destroy', $item) }}"
                             class="absolute right-2 bottom-2"
                             onsubmit="return window.confirm('Delete this piece from your closet? This cannot be undone.');">
@@ -128,6 +139,7 @@
                             </button>
                         </form>
                     </div>
+                    {{-- The edit dialog for this piece (hidden until opened). --}}
                     <x-clothing-editor :item="$item" :categories="$categories" />
                 </li>
             @endforeach

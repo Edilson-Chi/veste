@@ -7,6 +7,9 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Validates the Add page: one JPG or PNG photo plus the piece's name, colour and category.
+ */
 class StoreClothingItemRequest extends FormRequest
 {
     /**
@@ -28,6 +31,8 @@ class StoreClothingItemRequest extends FormRequest
     }
 
     /**
+     * Plain-language error messages shown under each field.
+     *
      * @return array<string, string>
      */
     public function messages(): array

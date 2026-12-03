@@ -1,5 +1,11 @@
+{{--
+    The signed-in frame: the four main tabs (Closet, Add, Mirror, Profile) and the page content.
+    Tabs sit at the bottom on phones and become a left sidebar from the md breakpoint,
+    widening on hover or keyboard focus to show their labels.
+--}}
 @props(['title' => null])
 
+{{-- Each tab: label, route name, whether it is active, and its SVG icon path. --}}
 @php
     $tabs = [
         ['Closet', 'closet', request()->routeIs('closet'), 'M10 6a2 2 0 1 1 3 1.7c-.8.5-1 1-1 2.3v1l8.5 5a1.5 1.5 0 0 1-.8 2.8H4.3a1.5 1.5 0 0 1-.8-2.8L12 11'],

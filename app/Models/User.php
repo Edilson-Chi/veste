@@ -79,37 +79,61 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-    /** @return HasOne<UserSettings, $this> */
+    /**
+     * The user's preferences (one row per user).
+     *
+     * @return HasOne<UserSettings, $this>
+     */
     public function settings(): HasOne
     {
         return $this->hasOne(UserSettings::class);
     }
 
-    /** @return HasMany<ClothingItem, $this> */
+    /**
+     * Every piece in the user's closet.
+     *
+     * @return HasMany<ClothingItem, $this>
+     */
     public function clothingItems(): HasMany
     {
         return $this->hasMany(ClothingItem::class);
     }
 
-    /** @return HasMany<Outfit, $this> */
+    /**
+     * Outfits the user saved from the Mirror.
+     *
+     * @return HasMany<Outfit, $this>
+     */
     public function outfits(): HasMany
     {
         return $this->hasMany(Outfit::class);
     }
 
-    /** @return HasMany<CalendarEntry, $this> */
+    /**
+     * Outfits the user planned or logged on the calendar.
+     *
+     * @return HasMany<CalendarEntry, $this>
+     */
     public function calendarEntries(): HasMany
     {
         return $this->hasMany(CalendarEntry::class);
     }
 
-    /** @return HasMany<Event, $this> */
+    /**
+     * The user's calendar events.
+     *
+     * @return HasMany<Event, $this>
+     */
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);
     }
 
-    /** @return HasOne<GoogleAccount, $this> */
+    /**
+     * The connected Google Calendar account, if any.
+     *
+     * @return HasOne<GoogleAccount, $this>
+     */
     public function googleAccount(): HasOne
     {
         return $this->hasOne(GoogleAccount::class);

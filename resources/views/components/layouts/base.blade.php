@@ -1,3 +1,7 @@
+{{--
+    The HTML shell every page uses: <head>, theme setup, fonts, the built CSS/JS, and the toast.
+    Log in and Sign up always follow the device's light/dark setting.
+--}}
 @props(['title' => null])
 
 @php
@@ -26,6 +30,7 @@
         })();
     </script>
 
+    {{-- Background colour set before the stylesheet loads, so the page never flashes white. --}}
     <style>
         html {
             background-color: #f2f0e3;
@@ -50,6 +55,7 @@
 <body class="bg-background font-sans text-foreground antialiased">
     {{ $slot }}
 
+    {{-- One-off success or error message set by the last action. --}}
     <x-toast />
 </body>
 

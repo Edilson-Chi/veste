@@ -64,6 +64,7 @@ def to_mask(prediction, size):
 
 
 class Cutter:
+    """Wraps a loaded u2net model so photos can be cut out one after another."""
     def __init__(self, session):
         self.session = session
         self.input_name = session.get_inputs()[0].name

@@ -1,3 +1,7 @@
+{{--
+    Profile settings: name, username, bio, forecast city and email.
+    The x-data busy flag disables the button while the form is sending, so it cannot be sent twice.
+--}}
 <x-layouts.settings title="Profile" description="Update your name and email address.">
     <form method="POST" action="{{ route('profile.update') }}" novalidate class="grid gap-6" x-data="{ busy: false }"
         x-on:submit="busy = true" x-on:pageshow.window="busy = false">
@@ -11,6 +15,7 @@
         <x-field name='bio' label='Bio' :multiline="true" rows="4" :value="auth()->user()->bio" maxlength="150"
             hint="Up to 150 characters." />
 
+        {{-- Forecast city search: the cityPicker component fills the hidden coordinates when a match is picked. --}}
         <div x-data="cityPicker" data-endpoint="{{ route('forecast.cities') }}">
             <x-field name="location_label" label="Forecast city" :value="auth()->user()->location_label"
                 autocomplete="off" x-ref="query" maxlength="120" x-on:input="search()"
@@ -28,6 +33,7 @@
         <x-field name="email" label="Email" type="email" autocomplete="username" autocapitalize="none"
             spellcheck="false" :value="auth()->user()->email" />
 
+        {{-- Reminder and resend link while the email address is unverified. --}}
         @if ($mustVerifyEmail && auth()->user()->email_verified_at === null)
             <div class="font-body text-lg text-muted-foreground">
                 <p>
@@ -49,6 +55,7 @@
         </div>
     </form>
 
+    {{-- Hidden form used by the resend link above. --}}
     <form id="resend-verification" method="POST" action="{{ route('verification.send') }}" class="hidden">
         @csrf
     </form>

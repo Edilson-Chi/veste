@@ -5,6 +5,9 @@ namespace App\Http\Responses;
 use Illuminate\Http\Request;
 use Laravel\Fortify\Http\Responses\RegisterResponse as FortifyRegisterResponse;
 
+/**
+ * What happens after signing up: a personal welcome toast, then Fortify's usual redirect.
+ */
 class RegisterResponse extends FortifyRegisterResponse
 {
     /**
